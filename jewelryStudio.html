@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jewelry Studio</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="jewelryStudio.css">
+    <style>
+        /* Settings Dropdown Styles */
+        #settings-btn:hover {
+            background: #e9ecef;
+            transform: scale(1.05);
+        }
+
+        #settings-dropdown label:hover {
+            background-color: #f8f9fa;
+        }
+
+        #settings-dropdown input[type="radio"]:checked + div {
+            color: #007bff;
+        }
+
+        #settings-dropdown input[type="radio"]:checked + div > div:first-child {
+            font-weight: 600;
+        }
+    </style>
+    <style>
+   
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div style="display: flex; justify-content: center; align-items: center; margin-bottom: 1rem;">
+            <div>
+                <h1 style="margin: 0;">Apply Jewelry</h1>
+                <p class="subtitle" style="margin: 0.5rem 0;">Upload a person's image and a jewelry image to see the jewelry applied.</p>
+            </div>
+        </div>
+        <div class="search-tabs">
+            <a class="tab-button" href="index.html#image">🖼️ Image Search</a>
+            <a class="tab-button" href="index.html#text">🔍 Text Search</a>
+            <a class="tab-button" href="index.html#hybrid">🧬 Hybrid Search</a>
+            <a class="tab-button" href="keyword.html">🔑 Keyword Search</a>
+            <a class="tab-button" href="ai-jewelry.html">🔍 AI Jewelry Design</a>
+            <a class="tab-button" href="apply-jewelry.html">📋 Apply Jewelry</a>
+            <a class="tab-button active" href="jewelryStudio.html">💎 Jewelry Studio</a>
+            <a class="tab-button" href="history.html">📚 History</a>
+            <a class="tab-button" href="positive-negative.html">➕➖ Positive Negative</a>
+        </div>
+      
+        <div class="container">
+
+            <div class="main-content">
+                    <div id="text-tab" class="tab-content active">
+                        <div class="unified-search-container">
+    
+                            
+                      
+                            
+                            <div class="single-row-search">
+                                <select id="category-select-unified" class="category-dropdown-row">
+                                    <option value="">Choose a category...</option>
+                                    <option value="RingModel">Rings</option>
+                                    <option value="NecklaceModel">Necklaces</option>
+                                    <option value="EarringsModel">Earrings</option>
+                                    <option value="BridalModel">Bridal</option>
+                                    <option value="CommanModel">Common</option>
+                                    <option value="bangles">Bangles</option>
+                                    <option value="pendant">Pendants</option>
+                                </select>
+                                
+                                <input type="text" id="text-query" class="text-input-row"
+                                    placeholder="e.g., gold necklace with diamonds, vintage silver bracelet, pearl earrings...">
+                                
+                                
+                                
+                                <button id="text-search-button-inline" class="search-btn-row">Search by Description</button>
+                                
+                                <!-- Settings Button integrated into search row -->
+                                <div class="settings-container" style="position: relative; margin-left: 0.75rem;">
+                                    <button id="settings-btn" style="background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 8px; padding: 0.75rem; cursor: pointer; transition: all 0.3s ease; display: flex; align-items: center; justify-content: center; height: 48px; width: 48px;">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#495057" stroke-width="2">
+                                            <circle cx="12" cy="12" r="3"></circle>
+                                            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1 1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                                        </svg>
+                                    </button>
+                                    <div id="settings-dropdown" style="display: none; position: absolute; top: 100%; right: 0; background: white; border: 1px solid #dee2e6; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); z-index: 1000; min-width: 200px; margin-top: 0.5rem;">
+                                        <div style="padding: 1rem; border-bottom: 1px solid #e9ecef;">
+                                            <h4 style="margin: 0 0 0.5rem 0; color: #495057; font-size: 1rem;">API Endpoint</h4>
+                                            <p style="margin: 0; color: #6c757d; font-size: 0.85rem;">Select the AI model to use</p>
+                                        </div>
+                                        <div style="padding: 0.5rem;">
+                                            <label style="display: flex; align-items: center; padding: 0.75rem; cursor: pointer; border-radius: 4px; transition: background-color 0.2s ease;">
+                                                <input type="radio" name="api-endpoint" value="nanobanana-v3/new" checked style="margin-right: 0.75rem;">
+                                                <div>
+                                                    <div style="font-weight: 500; color: #495057;">NanoBanana</div>
+                                                </div>
+                                            </label>
+                                            <label style="display: flex; align-items: center; padding: 0.75rem; cursor: pointer; border-radius: 4px; transition: background-color 0.2s ease;">
+                                                <input type="radio" name="api-endpoint" value="replicate_seedream_v3/new" style="margin-right: 0.75rem;">
+                                                <div>
+                                                    <div style="font-weight: 500; color: #495057;">Replicate seedream</div> 
+                                                </div>
+                                            </label>
+                                            <label style="display: flex; align-items: center; padding: 0.75rem; cursor: pointer; border-radius: 4px; transition: background-color 0.2s ease;">
+                                                <input type="radio" name="api-endpoint" value="fal_seedream_v3/new" style="margin-right: 0.75rem;">
+                                                <div>
+                                                    <div style="font-weight: 500; color: #495057;">fal seedream</div> 
+                                                </div>
+                                            </label>
+                                            <label style="display: flex; align-items: center; padding: 0.75rem; cursor: pointer; border-radius: 4px; transition: background-color 0.2s ease;">
+                                                <input type="radio" name="api-endpoint" value="wavespeed_seedream_v3/new" style="margin-right: 0.75rem;">
+                                                <div>
+                                                    <div style="font-weight: 500; color: #495057;">wavespeed seedream</div> 
+                                                </div>
+                                            </label>
+                                            <label style="display: flex; align-items: center; padding: 0.75rem; cursor: pointer; border-radius: 4px; transition: background-color 0.2s ease;">
+                                                <input type="radio" name="api-endpoint" value="flux-kontext-pro-v3" style="margin-right: 0.75rem;">
+                                                <div>
+                                                    <div style="font-weight: 500; color: #495057;">Flux Kontext Pro</div> 
+                                                </div>
+                                            </label>
+                                            <label style="display: flex; align-items: center; padding: 0.75rem; cursor: pointer; border-radius: 4px; transition: background-color 0.2s ease;">
+                                                <input type="radio" name="api-endpoint" value="flux-kontext-max-v3" style="margin-right: 0.75rem;">
+                                                <div>
+                                                    <div style="font-weight: 500; color: #495057;">Flux Kontext Max</div> 
+                                                </div>
+                                            </label>
+                                            <label style="display: flex; align-items: center; padding: 0.75rem; cursor: pointer; border-radius: 4px; transition: background-color 0.2s ease;">
+                                                <input type="radio" name="api-endpoint" value="byteplus_seedream_v3/new" style="margin-right: 0.75rem;">
+                                                <div>
+                                                    <div style="font-weight: 500; color: #495057;">Byteplus Seedream</div> 
+                                                </div>
+                                            </label>
+                                            
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div id="spell-suggestions" class="spell-suggestions"></div>
+                        </div>
+                    </div>
+    
+                </div>
+    
+                <div class="controls-panel" style="display: none;">
+                    <div id="current-query" class="current-query" style="display: none;">
+                        <strong>Current query:</strong> <span id="query-text"></span>
+                    </div>
+                    <div class="search-button-wrapper">
+                        <button id="text-search-button">Search by Description</button>
+                        <button id="image-search-button">Search Similar Images</button>
+                    </div>
+                </div>
+            </div>
+    
+    
+            <div id="results-section" class="results-section" style="display: none;">
+                <div class="model-display-container">
+                    <div class="main-model-area">
+                        <img id="main-model-image" class="main-model-image" src="" alt="Model wearing jewelry" style="display: none;">
+                        <div id="model-placeholder" class="model-placeholder">
+                            <!--display the model image here-->
+                        </div>
+                        
+                        <!-- Model Navigation Arrows -->
+                        <button id="model-prev" class="model-nav-btn model-prev-btn" style="display: none;" onclick="console.log('model-prev clicked')">‹</button>
+                        <button id="model-next" class="model-nav-btn model-next-btn" style="display: none;" onclick="console.log('model-next clicked')">›</button>
+                    </div>
+                    
+                    <div class="product-recommendations">
+                        <div class="recommendations-header">
+                            <!--display the results info here-->
+                            <div class="results-info">
+                                <span id="results-count" style="display: none;">0 results</span>
+                                <span id="results-pagination" style="display: none;">Page 1 of 1</span>
+                            </div>
+                        </div>
+                        
+                        <div class="recommendations-slider">
+                            <button id="results-prev" class="slider-nav-btn slider-prev-btn" disabled>‹</button>
+                            <div id="results-container" class="results-container">
+                            </div>
+                            <button id="results-next" class="slider-nav-btn slider-next-btn" disabled>›</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    
+        <!-- MODALS (COMMON TO ALL PAGES) -->
+        <div id="image-editor-modal" class="editor-modal">
+            <div class="editor-content">
+                <div class="editor-header">
+                    <h3>Image Editor</h3>
+                    <button class="editor-close" id="editor-close-btn">&times;</button>
+                </div>
+                <div class="editor-body">
+                    <div class="editor-canvas-container">
+                        <canvas id="editor-canvas" class="editor-canvas"></canvas>
+                    </div>
+                    <div class="editor-controls">
+                        <div class="editor-section">
+                            <h4>Crop (1:1 Ratio)</h4>
+                            <div id="crop-instruction" class="editor-instruction"
+                                style="font-size: 0.875rem; color: #6c757d; margin-bottom: 1rem;">
+                                Drag to move the square, drag corners to resize.
+                            </div>
+                        </div>
+                        <div class="editor-section">
+                            <h4>Adjustments</h4>
+                            <div class="editor-slider-group">
+                                <label for="brightness-slider">Brightness</label>
+                                <div class="editor-slider-wrapper">
+                                    <input type="range" id="brightness-slider" class="editor-slider" min="-100" max="100"
+                                        value="0">
+                                    <span id="brightness-value" class="editor-slider-value">0</span>
+                                </div>
+                            </div>
+                            <div class="editor-slider-group">
+                                <label for="contrast-slider">Contrast</label>
+                                <div class="editor-slider-wrapper">
+                                    <input type="range" id="contrast-slider" class="editor-slider" min="-100" max="100"
+                                        value="0">
+                                    <span id="contrast-value" class="editor-slider-value">0</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="editor-action-buttons">
+                    <button id="editor-cancel-btn" class="btn-cancel">Cancel</button>
+                    <button id="editor-apply-btn" class="btn-apply">Apply Changes</button>
+                </div>
+            </div>
+        </div>
+    
+        <div id="image-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 id="modal-title">Image Viewer</h3>
+                    <button class="close" id="modal-close-btn">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="modal-image-section">
+                        <img id="modal-image" class="modal-image" src="" alt="">
+                        <div class="modal-info" id="modal-info"></div>
+                        <button class="nav-button prev-button" id="prev-button">‹</button>
+                        <button class="nav-button next-button" id="next-button">›</button>
+                    </div>
+                    <div class="modal-results-section" id="modal-results-section" style="display: none;">
+                        <div class="results-header">
+                            <h4>Search Results</h4>
+                            <span class="results-count" id="modal-results-count">0 results</span>
+                        </div>
+                        <div class="modal-results-container" id="modal-results-container">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button id="fixed-search-button">Search Similar Images</button>
+                    <button id="copy-navigate-button">Apply Jewelry On Models</button>
+                    <button id="modal-close-button">Close</button>
+                </div>
+            </div>
+        </div>
+    
+        <div id="search-results-modal" class="modal">
+            <div class="modal-content search-results-modal-content">
+                <div class="modal-header">
+                    <h3 id="search-results-title">Search Results</h3>
+                    <button class="close" id="search-results-close-btn">&times;</button>
+                </div>
+                <div class="modal-body123">
+                    <div class="search-results-grid-container" id="search-results-grid-container">
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button id="search-results-close-button">Close</button>
+                </div>
+            </div>
+        </div>
+    
+    
+        <!-- Jewelry Inpainting Modal -->
+        <div id="jewelry-inpainting-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Jewelry Try-On Result</h3>
+                    <button class="close" id="jewelry-modal-close-btn">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div id="jewelry-result-container">
+                        <div id="jewelry-loading" style="display: none;">
+                            <div class="loading-spinner"></div>
+                            <p>Applying jewelry to model... Please wait</p>
+                        </div>
+                        <div id="jewelry-result-content" style="display: none;">
+                            <img id="jewelry-result-image" alt="Jewelry try-on result">
+                        </div>
+                        <div id="jewelry-error" style="display: none;">
+                            <p>Failed to apply jewelry. Please try again.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button id="jewelry-download-btn" style="display: none;">Download Result</button>
+                    <button id="jewelry-modal-close-button">Close</button>
+                </div>
+            </div>
+        </div>
+        
+        <script src="jewelryStudio.js"></script>
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                // SEM Settings functionality
+                let selectedApiEndpoint = localStorage.getItem('selectedApiEndpoint') || 'nanobanana-v3/new';
+                
+                // Settings dropdown functionality
+                const settingsBtn = document.getElementById('settings-btn');
+                const settingsDropdown = document.getElementById('settings-dropdown');
+                const apiEndpointRadios = document.querySelectorAll('input[name="api-endpoint"]');
+    
+                // Set initial radio button state from localStorage
+                apiEndpointRadios.forEach(radio => {
+                    if (radio.value === selectedApiEndpoint) {
+                        radio.checked = true;
+                    }
+                });
+    
+                // Toggle settings dropdown
+                settingsBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    settingsDropdown.style.display = settingsDropdown.style.display === 'none' ? 'block' : 'none';
+                });
+    
+                // Close dropdown when clicking outside
+                document.addEventListener('click', (e) => {
+                    if (!settingsBtn.contains(e.target) && !settingsDropdown.contains(e.target)) {
+                        settingsDropdown.style.display = 'none';
+                    }
+                });
+    
+                // Handle API endpoint selection
+                apiEndpointRadios.forEach(radio => {
+                    radio.addEventListener('change', (e) => {
+                        selectedApiEndpoint = e.target.value;
+                        localStorage.setItem('selectedApiEndpoint', selectedApiEndpoint);
+                        
+                        // Show notification about endpoint change
+                        showEndpointChangeNotification(selectedApiEndpoint);
+                        
+                        // Close dropdown after selection
+                        setTimeout(() => {
+                            settingsDropdown.style.display = 'none';
+                        }, 500);
+                    });
+                });
+    
+                /**
+                 * Shows a notification when API endpoint is changed
+                 * @param {string} endpoint - Selected endpoint
+                 */
+                function showEndpointChangeNotification(endpoint) {
+                    const endpointNames = {
+                        'nanobanana-v3/new': 'NanoBanana v3',
+                        'replicate_seedream_v3/new': 'replicate seedream v3',
+                        'fal_seedream_v3/new': 'fal seedream v3',
+                        'wavespeed_seedream_v3/new': 'wavespeed seedream v3',
+                        'flux-kontext-pro-v3': 'Flux Kontext Pro',
+                        'flux-kontext-max-v3': 'Flux Kontext Max'
+                    };
+                    
+                    const endpointIcons = {
+                        'nanobanana-v3/new': '🔧',
+                        'replicate-seedream-v3/new': '🚀',
+                        'fal_seedream_v3/new': '🚀',
+                        'wavespeed_seedream_v3/new': '🚀',
+                        'flux-kontext-pro-v3': '⚡',
+                        'flux-kontext-max-v3': '⚡'
+                    };
+                    
+                    const endpointName = endpointNames[endpoint] || endpoint;
+                    const endpointIcon = endpointIcons[endpoint] || '⚙️';
+                    
+                    // Create notification element
+                    const notification = document.createElement('div');
+                    notification.style.cssText = `
+                        position: fixed;
+                        top: 20px;
+                        right: 20px;
+                        padding: 1rem 1.5rem;
+                        border-radius: 8px;
+                        color: white;
+                        font-weight: 500;
+                        z-index: 10000;
+                        max-width: 350px;
+                        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                        transform: translateX(100%);
+                        transition: transform 0.3s ease;
+                        background: linear-gradient(135deg, #007bff, #0056b3);
+                        border-left: 4px solid #28a745;
+                    `;
+                    
+                    notification.innerHTML = `
+                        <div style="display: flex; align-items: center; gap: 0.5rem;">
+                            <span style="font-size: 1.2rem;">${endpointIcon}</span>
+                            <div>
+                                <div style="font-weight: 600; margin-bottom: 0.25rem;">API Endpoint Updated!</div>
+                                <div style="font-size: 0.9rem; opacity: 0.9;">Now using ${endpointName}</div>
+                                <div style="font-size: 0.8rem; opacity: 0.8; margin-top: 0.25rem;">Setting saved for future use</div>
+                            </div>
+                        </div>
+                    `;
+                    
+                    document.body.appendChild(notification);
+                    
+                    // Animate in
+                    setTimeout(() => {
+                        notification.style.transform = 'translateX(0)';
+                    }, 100);
+                    
+                    // Remove after 3 seconds
+                    setTimeout(() => {
+                        notification.style.transform = 'translateX(100%)';
+                        setTimeout(() => {
+                            if (notification.parentNode) {
+                                notification.parentNode.removeChild(notification);
+                            }
+                        }, 300);
+                    }, 3000);
+                }
+    
+                // Make selectedApiEndpoint available globally for use in other functions
+                window.selectedApiEndpoint = selectedApiEndpoint;
+                
+                // Update global variable when endpoint changes
+                apiEndpointRadios.forEach(radio => {
+                    radio.addEventListener('change', (e) => {
+                        window.selectedApiEndpoint = e.target.value;
+                    });
+                });
+            });
+        </script>
+       
+    </div>
+
+    <script src="config.js"></script>
+    <script src="jewelryStudio.js"></script>
+</body>
+
+</html>

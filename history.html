@@ -1,0 +1,1906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image History</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* History page specific styles */
+        .history-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+        .history-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .history-item {
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e9ecef;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        .history-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+        }
+        .history-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            cursor: pointer;
+        }
+        .history-content {
+            padding: 1.5rem;
+        }
+        #history-content:has(.loading-spinner) {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 300px;
+        }
+        .history-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 0.5rem;
+        }
+        .history-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+        .history-size {
+            color: #6c757d;
+            font-size: 0.8rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+        .history-date {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+        .history-service {
+            background: #e3f2fd;
+            color: #1976d2;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        .history-service.nanobanana {
+            background: #e8f5e8;
+            color: #2e7d32;
+        }
+        .history-service.fal-ai {
+            background: #fff3e0;
+            color: #f57c00;
+        }
+        .history-service.seedream {
+            background: #f3e5f5;
+            color: #7b1fa2;
+        }
+        .history-service.replicate {
+            background: #fff3e0;
+            color: #f57c00;
+        }
+        .history-service.flux {
+            background: #e8f5e8;
+            color: #2e7d32;
+        }
+        .history-service.chatgpt {
+            background: #f0f8ff;
+            color: #1565c0;
+        }
+        .history-service.gemini {
+            background: #fff8e1;
+            color: #f9a825;
+        }
+        .history-service.qwen {
+            background: #fce4ec;
+            color: #c2185b;
+        }
+        /* Pagination Styles */
+        .pagination-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 2rem;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 12px;
+            border: 1px solid #e9ecef;
+        }
+        .pagination {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        .pagination-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.5rem 1rem;
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            color: #495057;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+        .pagination-btn:hover:not(.disabled):not(.active) {
+            background: #007bff;
+            color: white;
+            border-color: #007bff;
+            transform: translateY(-1px);
+        }
+        .pagination-btn.active {
+            background: #007bff;
+            color: white;
+            border-color: #007bff;
+            font-weight: 600;
+        }
+        .pagination-btn.disabled {
+            background: #f8f9fa;
+            color: #6c757d;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+        .pagination-ellipsis {
+            padding: 0.5rem;
+            color: #6c757d;
+            font-weight: 500;
+        }
+        .pagination-info {
+            color: #6c757d;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        /* Responsive pagination */
+        @media (max-width: 768px) {
+            .pagination {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            .pagination-btn {
+                padding: 0.4rem 0.8rem;
+                font-size: 0.8rem;
+            }
+        }
+        /* Lazy Loading Styles */
+        .lazy-image-container {
+            position: relative;
+            width: 100%;
+            height: 200px;
+            overflow: hidden;
+        }
+        .lazy-placeholder {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+        }
+        .lazy-spinner {
+            width: 32px;
+            height: 32px;
+            border: 3px solid #e9ecef;
+            border-top: 3px solid #007bff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .lazy-image {
+            transition: opacity 0.3s ease;
+        }
+        .lazy-image.loaded {
+            opacity: 1;
+        }
+        .lazy-load-item {
+            /* opacity: 0; */
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+        }
+        .lazy-load-item.loaded {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .history-service.seedream {
+            background: #f3e5f5;
+            color: #7b1fa2;
+        }
+        .history-service.replicate {
+            background: #fff3e0;
+            color: #f57c00;
+        }
+        .history-service.flux {
+            background: #e8f5e8;
+            color: #2e7d32;
+        }
+        .history-service.chatgpt {
+            background: #f0f8ff;
+            color: #1565c0;
+        }
+        .history-service.gemini {
+            background: #fff8e1;
+            color: #f9a825;
+        }
+        .history-service.qwen {
+            background: #fce4ec;
+            color: #c2185b;
+        }
+        .history-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        .btn-download {
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 0.5rem 1rem;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            position: relative;
+        }
+        .btn-download:hover:not(:disabled) {
+            background: #218838;
+        }
+        .btn-download:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+        .btn-download .download-spinner {
+            width: 12px;
+            height: 12px;
+            border: 2px solid transparent;
+            border-top: 2px solid currentColor;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 0.25rem;
+        }
+        .btn-view {
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 0.5rem 1rem;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            min-width: 90px;
+        }
+        .btn-view:hover {
+            background: #0056b3;
+        }
+        #load-more-btn:hover {
+            background: linear-gradient(135deg, #0056b3, #004085);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 123, 255, 0.4);
+        }
+        #load-more-btn:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        .loading-spinner {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 3rem;
+        }
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #007bff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #6c757d;
+        }
+        .empty-state h3 {
+            margin-bottom: 1rem;
+            color: #495057;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            padding: 1rem;
+            max-width: 90%;
+            max-height: 90%;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .modal-image-container {
+            position: relative;
+            display: inline-block;
+            max-width: 100%;
+            max-height: 80vh;
+            overflow: hidden;
+        }
+        .modal-image {
+            max-width: 100%;
+            max-height: 80vh;
+            border-radius: 8px;
+            display: block;
+        }
+        .modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-close:hover {
+            background: rgba(0, 0, 0, 0.7);
+        }
+        .modal-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            z-index: 1001;
+        }
+        .modal-nav:hover {
+            background: rgba(0, 0, 0, 0.7);
+            transform: translateY(-50%) scale(1.1);
+        }
+        .modal-nav-left {
+            left: 10px;
+        }
+        .modal-nav-right {
+            right: 10px;
+        }
+        .modal-nav:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+        .modal-nav:disabled:hover {
+            background: rgba(0, 0, 0, 0.5);
+            transform: translateY(-50%) scale(1);
+        }
+        .modal-info {
+            position: relative;
+            margin-top: 2rem;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            /* text-align: center; */
+            max-width: 90%;
+            width: 100%;
+        }
+        .modal-image-info {
+            font-weight: 500;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        /* Download status styles */
+        .download-status {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #28a745;
+            color: white;
+            padding: 1rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 1001;
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+        }
+        .download-status.show {
+            transform: translateX(0);
+        }
+        .download-status.error {
+            background: #dc3545;
+        }
+        .btn-download-improved {
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 0.5rem 1rem;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+            min-width: 90px;
+        }
+        .btn-download-improved:hover:not(:disabled) {
+            background: #218838;
+        }
+        .btn-download-improved:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            opacity: 0.8;
+        }
+        .btn-download-improved.downloading {
+            background: #ffc107;
+            color: #212529;
+        }
+        .download-spinner {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border: 2px solid transparent;
+            border-top: 2px solid currentColor;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 4px;
+        }
+        /* Add notification styles */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            color: white;
+            font-weight: 500;
+            z-index: 1002;
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            max-width: 350px;
+        }
+        .notification.show {
+            transform: translateX(0);
+        }
+        .notification.success {
+            background: #28a745;
+        }
+        .notification.error {
+            background: #dc3545;
+        }
+        .notification.info {
+            background: #17a2b8;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div style="display: flex; justify-content: center; align-items: center;">
+            <div>
+                <h1 style="margin: 0;">Image History</h1>
+                <p class="subtitle" style="margin: 0.5rem 0;">View your generated image history</p>
+            </div>
+        </div>
+        <div class="search-tabs">
+            <a class="tab-button" href="index.html#image">🖼️ Image Search</a>
+            <a class="tab-button" href="index.html#text">🔍 Text Search</a>
+            <a class="tab-button" href="index.html#hybrid">🧬 Hybrid Search</a>
+            <a class="tab-button" href="keyword.html">🔑 Keyword Search</a>
+            <a class="tab-button" href="ai-jewelry.html">🔍 AI Jewelry Design</a>
+            <a class="tab-button" href="apply-jewelry.html">📋 Apply Jewelry</a>
+            <a class="tab-button" href="jewelryStudio.html">💎 Jewelry Studio</a>
+            <a class="tab-button active" href="history.html">📚 History</a>
+            <a class="tab-button" href="positive-negative.html">➕➖ Positive Negative</a>
+        </div>
+        <!-- History Content -->
+        <div class="history-container">
+            <!-- Search Bar -->
+            <div style="margin-bottom: 2rem; padding: 1.5rem; background: #f8f9fa; border-radius: 12px; border: 1px solid #e9ecef;">
+                <div style="display: flex; gap: 1rem; align-items: center; max-width: 800px; margin: 0 auto;">
+                    <div style="flex: 1;">
+                        <input type="text" id="model-search-input" placeholder="Search by model name (e.g., nano, flux, chatgpt...)" 
+                               style="width: 100%; padding: 0.75rem 1rem; border: 2px solid #e9ecef; border-radius: 8px; font-size: 1rem; transition: border-color 0.2s ease;"
+                               onkeydown="if(event.key==='Enter') searchImages(1)">
+                    </div>
+                    <button id="search-images-btn" onclick="searchImages(1)" 
+                            style="margin-left: 36px; padding: 0.75rem 1.5rem; background: linear-gradient(135deg, #007bff, #0056b3); color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; white-space: nowrap;">
+                        🔍 Search
+                    </button>
+                    <button id="clear-search-btn" onclick="clearSearch()" 
+                            style="padding: 0.75rem 1rem; background: #6c757d; color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.3s ease;">
+                        ✕ Clear
+                    </button>
+                </div>
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <div id="history-message" style="color: #6c757d; font-size: 0.9rem;"></div>
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                    <label for="per-page-select" style="color: #6c757d; font-size: 0.9rem;">Images per page:</label>
+                    <select id="per-page-select" onchange="changePerPage()"
+                        style="padding: 0.25rem 0.5rem; border: 1px solid #e9ecef; border-radius: 4px; font-size: 0.9rem;">
+                        <option value="6">6</option>
+                        <option value="12" selected>12</option>
+                        <option value="24">24</option>
+                        <option value="48">48</option>
+                    </select>
+                </div>
+            </div>
+            <div id="history-content">
+                <div class="loading-spinner">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+            <!-- Load More Button -->
+            <div id="load-more-container" style="text-align: center; margin-top: 2rem; display: none;">
+                <button id="load-more-btn" onclick="loadMoreImages()"
+                    style="padding: 1rem 2rem; background: linear-gradient(135deg, #007bff, #0056b3); color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; font-size: 1rem; box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);">
+                    📄 Load More Images
+                </button>
+            </div>
+        </div>
+        <!-- Image Modal -->
+        <div id="imageModal" class="modal">
+            <div class="modal-content">
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+                <div class="modal-image-container">
+                    <button class="modal-nav modal-nav-left" onclick="navigateImage(-1)" id="navLeft">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="15,18 9,12 15,6"></polyline>
+                        </svg>
+                    </button>
+                    <button class="modal-nav modal-nav-right" onclick="navigateImage(1)" id="navRight">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="9,18 15,12 9,6"></polyline>
+                        </svg>
+                    </button>
+                    <img id="modalImage" class="modal-image" src="" alt="Full size image">
+                </div>
+                <div class="modal-info">
+                    <div id="modalImageInfo" class="modal-image-info"></div>
+                </div>
+            </div>
+        </div>
+        <!-- Notification element -->
+        <div id="notification" class="notification"></div>
+    </div>
+    <script src="config.js"></script>
+    <script src="script.js"></script>
+    <script>
+        let perPage = 12;
+        let currentBatch = 0;
+        let allImages = []; // Store all images from API
+        let displayedImages = []; // Store currently displayed images
+        let isLoadingMore = false;
+        let hasMoreImages = true;
+        let lazyLoadBatch = 9; // Load 9 images at a time
+        let currentLazyBatch = 0;
+        let intersectionObserver;
+        // Navigation variables
+        let currentImageIndex = 0;
+        let modalImages = []; // Store images for modal navigation
+        // Set API base URL - adjust this to your server
+        window.API_BASE_URL = window.API_BASE_URL;
+        // Load history on page load
+        document.addEventListener('DOMContentLoaded', function () {
+            loadHistory();
+            // Add debugging for download issues
+            console.log('History page loaded');
+            console.log('API Base URL:', window.API_BASE_URL);
+            // Add event delegation for download buttons
+            document.addEventListener('click', function (event) {
+                if (event.target.classList.contains('btn-download-improved')) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    const button = event.target;
+                    const url = button.getAttribute('data-url');
+                    const filename = button.getAttribute('data-filename');
+                    const buttonId = button.getAttribute('id');
+                    if (url && filename && buttonId) {
+                        downloadImageFixed(url, filename, buttonId, event);
+                    }
+                }
+            });
+        });
+        async function loadHistory() {
+            const content = document.getElementById('history-content');
+            const loadMoreContainer = document.getElementById('load-more-container');
+            // Show loading
+            content.innerHTML = `
+                <div class="loading-spinner">
+                    <div class="spinner"></div>
+                </div>
+            `;
+            loadMoreContainer.style.display = 'none';
+            try {
+                const response = await fetch(`${window.API_BASE_URL}/show_images_history?page=${currentPage}&per_page=${perPage}`, {headers: { 'Authorization': `Bearer ${selectedToken}`}});
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                const data = await response.json();
+                if (data.success && data.images && data.images.length > 0) {
+                    allImages = data.images;
+                    currentBatch = 0;
+                    displayedImages = [];
+                    currentLazyBatch = 0;
+                    hasMoreImages = data.pagination && data.pagination.has_next;
+                    console.log('Initial Load:', {
+                        images: data.images.length,
+                        perPage: perPage,
+                        currentPage: currentPage,
+                        hasMoreImages: hasMoreImages
+                    });
+                    // Display all images initially
+                    displayAllImages();
+                } else {
+                    showEmptyState();
+                }
+            } catch (error) {
+                console.error('Error loading history:', error);
+                showError(error.message);
+            }
+        }
+        // function displayAllImages() {
+        //     const content = document.getElementById('history-content');
+        //     const loadMoreContainer = document.getElementById('load-more-container');
+        //     const messageDiv = document.getElementById('history-message');
+        //     // Show message with total count
+        //     messageDiv.textContent = `Found ${allImages.length} images`;
+        //     // Start lazy loading instead of showing all images
+        //     startLazyLoading();
+        //     // Show Load More button if there are more pages
+        //     if (hasMoreImages) {
+        //         loadMoreContainer.style.display = 'block';
+        //         const loadMoreBtn = document.getElementById('load-more-btn');
+        //         loadMoreBtn.innerHTML = `📄 Load More Images`;
+        //     } else {
+        //         loadMoreContainer.style.display = 'none';
+        //     }
+        // }
+        async function loadMoreImages() {
+            if (isLoadingMore || !hasMoreImages) return;
+            isLoadingMore = true;
+            const loadMoreBtn = document.getElementById('load-more-btn');
+            loadMoreBtn.innerHTML = '📄 Load More Images';
+            loadMoreBtn.disabled = true;
+            try {
+                // Fetch next page from API
+                currentPage++;
+                const response = await fetch(`${window.API_BASE_URL}/show_images_history?page=${currentPage}&per_page=${perPage}`, {headers: { 'Authorization': `Bearer ${selectedToken}` }});
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                const data = await response.json();
+                if (data.success && data.images && data.images.length > 0) {
+                    // Add new images to existing ones
+                    allImages = allImages.concat(data.images);
+                    hasMoreImages = data.pagination && data.pagination.has_next;
+                    console.log('Load More Images:', {
+                        newImages: data.images.length,
+                        totalImages: allImages.length,
+                        currentPage: currentPage,
+                        hasMoreImages: hasMoreImages
+                    });
+                    // Reset lazy loading for new batch
+                    currentLazyBatch = Math.floor(displayedImages.length / lazyLoadBatch);
+                    // Continue lazy loading with new images
+                    startLazyLoading();
+                } else {
+                    // No more images available
+                    hasMoreImages = false;
+                    const loadMoreContainer = document.getElementById('load-more-container');
+                    loadMoreContainer.style.display = 'none';
+                }
+            } catch (error) {
+                console.error('Error loading more images:', error);
+                hasMoreImages = false;
+            } finally {
+                isLoadingMore = false;
+                loadMoreBtn.disabled = false;
+            }
+        }
+        function startLazyLoading() {
+            // Clear existing observer
+            if (intersectionObserver) {
+                intersectionObserver.disconnect();
+            }
+            // If no images to lazy load, show all images
+            if (allImages.length <= lazyLoadBatch) {
+                displayedImages = [...allImages];
+                const historyHTML = displayedImages.map(image => {
+                    return generateImageCard(image);
+                }).join('');
+                const content = document.getElementById('history-content');
+                content.innerHTML = `
+                    <div class="history-grid">
+                        ${historyHTML}
+                    </div>
+                `;
+                return;
+            }
+            // Load first batch of images
+            loadLazyBatch();
+            // Set up intersection observer for scroll-based loading
+            setTimeout(() => {
+                const loadMoreTrigger = document.getElementById('load-more-trigger');
+                if (loadMoreTrigger) {
+                    intersectionObserver = new IntersectionObserver((entries) => {
+                        entries.forEach(entry => {
+                            if (entry.isIntersecting) {
+                                loadLazyBatch();
+                            }
+                        });
+                    }, {
+                        rootMargin: '100px'
+                    });
+                    intersectionObserver.observe(loadMoreTrigger);
+                }
+            }, 100);
+        }
+        // function loadLazyBatch() {
+        //     const startIndex = currentLazyBatch * lazyLoadBatch;
+        //     const endIndex = Math.min(startIndex + lazyLoadBatch, allImages.length);
+        //     const batchImages = allImages.slice(startIndex, endIndex);
+        //     if (batchImages.length === 0) {
+        //         return;
+        //     }
+        //     // Update displayed images
+        //     displayedImages = allImages.slice(0, endIndex);
+        //     // Generate history grid for displayed images
+        //     const historyHTML = displayedImages.map(image => {
+        //         return generateImageCard(image);
+        //     }).join('');
+        //     const content = document.getElementById('history-content');
+        //     const messageDiv = document.getElementById('history-message');
+        //     // Show message with loading progress
+        //     messageDiv.textContent = `Found ${allImages.length} images (Displayed: ${displayedImages.length}/${allImages.length})`;
+        //     console.log('Lazy Loading Progress:', {
+        //         currentLazyBatch: currentLazyBatch,
+        //         startIndex: startIndex,
+        //         endIndex: endIndex,
+        //         displayedImages: displayedImages.length,
+        //         allImages: allImages.length
+        //     });
+        //     content.innerHTML = `
+        //         <div class="history-grid">
+        //             ${historyHTML}
+        //         </div>
+        //         <div id="load-more-trigger" style="height: 20px; margin: 20px 0;"></div>
+        //     `;
+        //     currentLazyBatch++;
+        //     // Hide trigger if all images are loaded
+        //     if (endIndex >= allImages.length) {
+        //         const trigger = document.getElementById('load-more-trigger');
+        //         if (trigger) {
+        //             trigger.style.display = 'none';
+        //         }
+        //         if (intersectionObserver) {
+        //             intersectionObserver.disconnect();
+        //         }
+        //     }
+        // }
+        function generateImageCard(image) {
+            // Construct image URL from filename
+            const imageUrl = `${window.API_BASE_URL}/${image.path}`;
+            // Extract service name from filename
+            let serviceName = 'Unknown';
+            let serviceClass = '';
+            if (image.filename.includes('nanobanana')) {
+                serviceName = 'NanoBanana';
+                serviceClass = 'nanobanana';
+            } else if (image.filename.includes('fal-ai_')) {
+                // Extract model name from fal-ai filename
+                const parts = image.filename.split('_');
+                if (parts.length > 1) {
+                    serviceName = parts.slice(1, -1).join(' ').replace(/-/g, ' ');
+                } else {
+                    serviceName = 'Fal-AI';
+                }
+                serviceClass = 'fal-ai';
+            } else if (image.filename.includes('seedream')) {
+                serviceName = 'SeeDream';
+                serviceClass = 'seedream';
+            } else if (image.filename.includes('replicate_')) {
+                // Handle replicate filenames like "replicate_ideogram-ai_ideogram-v2-turbo_1758037723.jpg"
+                const parts = image.filename.split('_');
+                if (parts.length > 1) {
+                    serviceName = parts[1].replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+                } else {
+                    serviceName = 'Replicate';
+                }
+                serviceClass = 'replicate';
+            } else if (image.filename.includes('flux')) {
+                serviceName = 'Flux';
+                serviceClass = 'flux';
+            } else if (image.filename.includes('chatgpt')) {
+                serviceName = 'ChatGPT';
+                serviceClass = 'chatgpt';
+            } else if (image.filename.includes('gemini')) {
+                serviceName = 'Gemini';
+                serviceClass = 'gemini';
+            } else if (image.filename.includes('qwen')) {
+                serviceName = 'Qwen';
+                serviceClass = 'qwen';
+            }
+            // Extract generation time from filename (e.g., "25s", "3s", "5s")
+            let generationTime = '';
+            const timeMatch = image.filename.match(/_(\d+s)\./);
+            if (timeMatch) {
+                generationTime = timeMatch[1]; // Extract "25s", "3s", etc.
+            }
+            // Format file size
+            const fileSize = formatFileSize(image.size);
+            // Generate unique ID for the download button
+            const downloadBtnId = `download-btn-${image.filename.replace(/[^a-zA-Z0-9]/g, '')}`;
+            return `
+                <div class="history-item">
+                    <img src="${imageUrl}" alt="${image.filename}" class="history-image" onclick="openModal('${imageUrl}', ${displayedImages.indexOf(image)})" onload="getImageDimensions(this, '${image.filename}')">
+                    <div class="history-content">
+                        <div class="history-title">${image.filename || 'Generated Image'}</div>
+                        <div class="history-meta">
+                            <span class="history-date">${image.generated_time_str || formatDate(image.generated_time)}</span>
+                            <span class="history-service ${serviceClass}">${serviceName}${generationTime ? ` (${generationTime})` : ''}</span>
+                        </div>
+                        <div class="history-size" id="size-${image.filename}">
+                            📁 ${fileSize} | 📐 Loading dimensions...
+                        </div>
+                        <div class="history-actions">
+                            <button class="btn-view" onclick="openModal('${imageUrl}', ${displayedImages.indexOf(image)})">
+                                👁️ View
+                            </button>
+                            <button id="${downloadBtnId}" class="btn-download-improved" 
+                                    data-url="${imageUrl}" 
+                                    data-filename="${image.filename || `image_${Date.now()}.jpg`}">
+                                📥 Download
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        function showEmptyState() {
+            const content = document.getElementById('history-content');
+            content.innerHTML = `
+                <div class="empty-state">
+                    <h3>No Images Found</h3>
+                    <p>You haven't generated any images yet. Start by creating some AI-generated images!</p>
+                </div>
+            `;
+        }
+        function showError(message) {
+            const content = document.getElementById('history-content');
+            content.innerHTML = `
+                <div class="empty-state">
+                    <h3>Error Loading History</h3>
+                    <p>${message}</p>
+                    <button onclick="loadHistory()" style="background: #007bff; color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 6px; cursor: pointer; margin-top: 1rem;">
+                        Try Again
+                    </button>
+                </div>
+            `;
+        }
+        function formatDate(timestamp) {
+            if (!timestamp) return 'Unknown date';
+            try {
+                // Handle both Unix timestamp (seconds) and milliseconds
+                const date = new Date(timestamp * 1000);
+                return date.toLocaleDateString('en-US', {
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+            } catch (error) {
+                return 'Invalid date';
+            }
+        }
+        function formatFileSize(bytes) {
+            if (!bytes) return 'Unknown size';
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            if (bytes === 0) return '0 Bytes';
+            const i = Math.floor(Math.log(bytes) / Math.log(1024));
+            return Math.round(bytes / Math.pow(1024, i) * 100) / 100 + ' ' + sizes[i];
+        }
+        function getImageDimensions(img, filename) {
+            const sizeElement = document.getElementById(`size-${filename}`);
+            if (sizeElement) {
+                const originalText = sizeElement.textContent;
+                const fileSize = originalText.split(' | ')[0];
+                if (img.naturalWidth && img.naturalHeight) {
+                    sizeElement.textContent = `${fileSize} | 📐 ${img.naturalWidth} × ${img.naturalHeight}`;
+                } else {
+                    // Fallback if dimensions not available
+                    img.onload = function () {
+                        sizeElement.textContent = `${fileSize} | 📐 ${this.naturalWidth} × ${this.naturalHeight}`;
+                    };
+                }
+            }
+        }
+        function changePerPage() {
+            const select = document.getElementById('per-page-select');
+            perPage = parseInt(select.value);
+            currentPage = 1; // Reset to first page
+            currentBatch = 0;
+            currentLazyBatch = 0;
+            allImages = [];
+            displayedImages = [];
+            isLoadingMore = false;
+            hasMoreImages = true;
+            // Clear intersection observer
+            if (intersectionObserver) {
+                intersectionObserver.disconnect();
+            }
+            loadHistory();
+        }
+        function openModal(imageUrl, imageIndex = null) {
+            const modal = document.getElementById('imageModal');
+            const modalImage = document.getElementById('modalImage');
+            const modalImageInfo = document.getElementById('modalImageInfo');
+            const navLeft = document.getElementById('navLeft');
+            const navRight = document.getElementById('navRight');
+            // If imageIndex is provided, use it; otherwise find the index
+            if (imageIndex !== null) {
+                currentImageIndex = imageIndex;
+            } else {
+                // Find the index of the clicked image
+                currentImageIndex = displayedImages.findIndex(img => 
+                    `${window.API_BASE_URL}/prompt_images/${img.filename}` === imageUrl
+                );
+            }
+            // Store all displayed images for navigation
+            modalImages = displayedImages;
+            // Update modal content
+            updateModalContent();
+            // Update navigation buttons
+            updateNavigationButtons();
+            modal.style.display = 'flex';
+        }
+        function updateModalContent() {
+            const modalImage = document.getElementById('modalImage');
+            const modalImageInfo = document.getElementById('modalImageInfo');
+            if (currentImageIndex >= 0 && currentImageIndex < modalImages.length) {
+                const currentImage = modalImages[currentImageIndex];
+                const imageUrl = `${window.API_BASE_URL}/${currentImage.path}`;
+                // Only update the image source
+                modalImage.src = imageUrl;
+                // Update image info with consistent data
+                const serviceName = getServiceName(currentImage.filename);
+                const generationTime = getGenerationTime(currentImage.filename);
+                const fileSize = formatFileSize(currentImage.size);
+                const date = formatDate(currentImage.created_time);
+                // Update the info display
+                modalImageInfo.innerHTML = `
+                    <div style="font-weight: 600; font-size: 1rem; text-align: center;">${currentImage.filename}</div>
+                    <div style="font-size: 0.8rem; opacity: 0.8; margin-top: 0.25rem; text-align: center;">
+                        ${serviceName}${generationTime ? ` (${generationTime})` : ''} • ${fileSize} • ${date}
+                    </div>
+                    <div style="font-size: 0.75rem; opacity: 0.7; margin-top: 0.25rem; text-align: center;">
+                        ${currentImageIndex + 1} of ${modalImages.length}
+                    </div>
+                `;
+            }
+        }
+        function updateNavigationButtons() {
+            const navLeft = document.getElementById('navLeft');
+            const navRight = document.getElementById('navRight');
+            // Enable/disable navigation buttons
+            navLeft.disabled = currentImageIndex <= 0;
+            navRight.disabled = currentImageIndex >= modalImages.length - 1;
+        }
+        function navigateImage(direction) {
+            const newIndex = currentImageIndex + direction;
+            if (newIndex >= 0 && newIndex < modalImages.length) {
+                currentImageIndex = newIndex;
+                updateModalContent();
+                updateNavigationButtons();
+            }
+        }
+        function getServiceName(filename) {
+            if (filename.includes('nanobanana')) {
+                return 'NanoBanana';
+            } else if (filename.includes('fal_ai')) {
+                const parts = filename.split('_');
+                if (parts.length > 2) {
+                    return parts.slice(2, -1).join(' ').replace(/_/g, ' ');
+                }
+                return 'Fal AI';
+            } else if (filename.includes('replicate_')) {
+                const parts = filename.split('_');
+                if (parts.length > 1) {
+                    return parts[1].replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+                }
+                return 'Replicate';
+            } else if (filename.includes('flux')) {
+                return 'Flux';
+            } else if (filename.includes('chatgpt')) {
+                return 'ChatGPT';
+            } else if (filename.includes('gemini')) {
+                return 'Gemini';
+            } else if (filename.includes('qwen')) {
+                return 'Qwen';
+            } else if (filename.includes('seedream')) {
+                return 'Seedream';
+            }
+            return 'Unknown';
+        }
+        function getServiceClass(filename) {
+            if (filename.includes('nanobanana')) {
+                return 'nanobanana';
+            } else if (filename.includes('fal_ai')) {
+                return 'fal-ai';
+            } else if (filename.includes('replicate_')) {
+                return 'replicate';
+            } else if (filename.includes('flux')) {
+                return 'flux';
+            } else if (filename.includes('chatgpt')) {
+                return 'chatgpt';
+            } else if (filename.includes('gemini')) {
+                return 'gemini';
+            } else if (filename.includes('qwen')) {
+                return 'qwen';
+            } else if (filename.includes('seedream')) {
+                return 'seedream';
+            }
+            return 'default';
+        }
+        function getGenerationTime(filename) {
+            const timeMatch = filename.match(/_(\d+s)\./);
+            return timeMatch ? timeMatch[1] : '';
+        }
+        function closeModal() {
+            const modal = document.getElementById('imageModal');
+            modal.style.display = 'none';
+        }
+        // IMPROVED DOWNLOAD FUNCTION - Handles CORS issues with multiple fallback methods
+        // async function downloadImageFixed(url, filename, buttonId, event) {
+        //     // Prevent default behavior to avoid navigation issues
+        //     if (event) {
+        //         event.preventDefault();
+        //         event.stopPropagation();
+        //     }
+        //     const button = document.getElementById(buttonId);
+        //     if (!button) {
+        //         console.error('Download button not found');
+        //         return false;
+        //     }
+        //     // Use setTimeout to ensure the function doesn't block the UI
+        //     setTimeout(async () => {
+        //         try {
+        //             // Show loading state
+        //             button.disabled = true;
+        //             button.classList.add('downloading');
+        //             button.innerHTML = '<span class="download-spinner"></span>Downloading...';
+        //             showNotification('Starting download...', 'info');
+        //             console.log(`Starting download: ${url} as ${filename}`);
+        //             // Method 1: Try direct download with anchor tag (most reliable for external images)
+        //             try {
+        //                 const link = document.createElement('a');
+        //                 link.href = url;
+        //                 link.download = filename;
+        //                 link.target = '_blank';
+        //                 link.style.display = 'none';
+        //                 document.body.appendChild(link);
+        //                 // Trigger download
+        //                 link.click();
+        //                 document.body.removeChild(link);
+        //                 showNotification('✅ Download initiated! Check your downloads folder.', 'success');
+        //                 return;
+        //             } catch (anchorError) {
+        //                 console.log('Anchor download failed, trying other methods...');
+        //             }
+        //             // Method 2: Try to create canvas and download (works for CORS-enabled images)
+        //             const canvasSuccess = await downloadViaCanvas(url, filename);
+        //             if (canvasSuccess) {
+        //                 console.log('Canvas method succeeded');
+        //                 showNotification('✅ Download completed!', 'success');
+        //                 return;
+        //             }
+        //             // Method 3: Try fetch with no-cors mode (limited but sometimes works)
+        //             try {
+        //                 const response = await fetch(url, {
+        //                     method: 'GET',
+        //                     mode: 'no-cors'
+        //                 });
+        //                 if (response.type === 'opaque') {
+        //                     // For no-cors responses, we can't read the body, but we can try to download
+        //                     const link = document.createElement('a');
+        //                     link.href = url;
+        //                     link.download = filename;
+        //                     link.style.display = 'none';
+        //                     document.body.appendChild(link);
+        //                     link.click();
+        //                     document.body.removeChild(link);
+        //                     showNotification('✅ Download initiated via no-cors method!', 'success');
+        //                     return;
+        //                 }
+        //             } catch (noCorsError) {
+        //                 console.log('No-cors fetch failed');
+        //             }
+        //             // Method 4: Open in new tab as final fallback
+        //             const newWindow = window.open(url, '_blank');
+        //             if (newWindow) {
+        //                 showNotification('⚠️ Image opened in new tab. Right-click and "Save Image As" to download.', 'info');
+        //             } else {
+        //                 showNotification('❌ Popup blocked. Please allow popups and try again, or right-click the image and "Save Image As".', 'error');
+        //             }
+        //         } catch (error) {
+        //             console.error('All download methods failed:', error);
+        //             showNotification(`❌ Download failed: ${error.message}`, 'error');
+        //         } finally {
+        //             // Reset button state
+        //             if (button) {
+        //                 button.disabled = false;
+        //                 button.classList.remove('downloading');
+        //                 button.innerHTML = '📥 Download';
+        //             }
+        //         }
+        //     }, 10); // Small delay to prevent blocking
+        //     return false; // Prevent default behavior
+        // }
+        // Fix the API URL (remove trailing spaces)
+        window.API_BASE_URL = window.API_BASE_URL;
+        // Replace the event delegation with direct event binding after image cards are rendered
+        // Add this function to bind events after content is loaded
+        function bindDownloadEvents() {
+            document.querySelectorAll('.btn-download-improved').forEach(button => {
+                if (!button.dataset.bound) { // Prevent double binding
+                    button.addEventListener('click', function (e) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        const url = this.getAttribute('data-url');
+                        const filename = this.getAttribute('data-filename');
+                        const buttonId = this.getAttribute('id');
+                        if (url && filename && buttonId) {
+                            downloadImageFixed(url, filename, buttonId, e);
+                        }
+                    });
+                    button.dataset.bound = 'true';
+                }
+            });
+        }
+        // Call bindDownloadEvents after displaying images
+        function displayAllImages() {
+            const content = document.getElementById('history-content');
+            const loadMoreContainer = document.getElementById('load-more-container');
+            const messageDiv = document.getElementById('history-message');
+            
+            // Hide search load more button when showing history
+            const searchLoadMoreBtn = document.getElementById('search-load-more-btn');
+            if (searchLoadMoreBtn) {
+                searchLoadMoreBtn.style.display = 'none';
+            }
+            
+            messageDiv.textContent = `Found ${allImages.length} images`;
+            startLazyLoading();
+            if (hasMoreImages) {
+                loadMoreContainer.style.display = 'block';
+                const loadMoreBtn = document.getElementById('load-more-btn');
+                loadMoreBtn.innerHTML = `📄 Load More Images`;
+            } else {
+                loadMoreContainer.style.display = 'none';
+            }
+            // Bind events after a short delay to ensure elements are rendered
+            setTimeout(bindDownloadEvents, 100);
+        }
+        // Update loadLazyBatch to bind events after rendering
+        function loadLazyBatch() {
+            const startIndex = currentLazyBatch * lazyLoadBatch;
+            const endIndex = Math.min(startIndex + lazyLoadBatch, allImages.length);
+            const batchImages = allImages.slice(startIndex, endIndex);
+            if (batchImages.length === 0) {
+                return;
+            }
+            displayedImages = allImages.slice(0, endIndex);
+            const historyHTML = displayedImages.map(image => {
+                return generateImageCard(image);
+            }).join('');
+            const content = document.getElementById('history-content');
+            const messageDiv = document.getElementById('history-message');
+            messageDiv.textContent = `Found ${allImages.length} images (Displayed: ${displayedImages.length}/${allImages.length})`;
+            console.log('Lazy Loading Progress:', {
+                currentLazyBatch: currentLazyBatch,
+                startIndex: startIndex,
+                endIndex: endIndex,
+                displayedImages: displayedImages.length,
+                allImages: allImages.length
+            });
+            content.innerHTML = `
+        <div class="history-grid">
+            ${historyHTML}
+        </div>
+        <div id="load-more-trigger" style="height: 20px; margin: 20px 0;"></div>
+    `;
+            currentLazyBatch++;
+            // Bind download events after rendering
+            setTimeout(bindDownloadEvents, 50);
+            if (endIndex >= allImages.length) {
+                const trigger = document.getElementById('load-more-trigger');
+                if (trigger) {
+                    trigger.style.display = 'none';
+                }
+                if (intersectionObserver) {
+                    intersectionObserver.disconnect();
+                }
+            }
+        }
+        // IMPROVED DOWNLOAD FUNCTION - Handles CORS issues with multiple fallback methods
+        async function downloadImageFixed(url, filename, buttonId, event) {
+            // Prevent default behavior to avoid navigation issues
+            if (event) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            const button = document.getElementById(buttonId);
+            if (!button) {
+                console.error('Download button not found');
+                return false;
+            }
+            // Use setTimeout to ensure the function doesn't block the UI
+            setTimeout(async () => {
+                try {
+                    // Show loading state
+                    button.disabled = true;
+                    button.classList.add('downloading');
+                    button.innerHTML = '<span class="download-spinner"></span>Downloading...';
+                    showNotification('Starting download...', 'info');
+                    console.log(`Starting download: ${url} as ${filename}`);
+                    // Method 1: Try direct download with anchor tag (most reliable for external images)
+                    try {
+                        console.log('Blob download started...');
+                        const response = await fetch(url, {headers: { 'Authorization': `Bearer ${selectedToken}`  }}); // no need for no-cors if server responds normally
+                        if (!response.ok) throw new Error(`Failed to fetch image: ${response.statusText}`);
+                        const blob = await response.blob();
+                        const blobUrl = URL.createObjectURL(blob);
+                        const link = document.createElement('a');
+                        link.href = blobUrl;
+                        link.download = filename || 'download.jpg'; // fallback name
+                        document.body.appendChild(link);
+                        link.click();
+                        document.body.removeChild(link);
+                        URL.revokeObjectURL(blobUrl); // cleanup
+                        console.log('Blob download succeeded');
+                        showNotification('✅ Download completed!', 'success');
+                        return;
+                    } catch (anchorError) {
+                        console.log('Anchor download failed, trying other methods...');
+                    }
+                    // Method 2: Try to create canvas and download (works for CORS-enabled images)
+                    const canvasSuccess = await downloadViaCanvas(url, filename);
+                    if (canvasSuccess) {
+                        console.log('Canvas method succeeded');
+                        showNotification('✅ Download completed!', 'success');
+                        return;
+                    }
+                    // Method 3: Try fetch with no-cors mode (limited but sometimes works)
+                    try {
+                        const response = await fetch(url, {
+                            method: 'GET',
+                            mode: 'no-cors',
+                            referrerPolicy: 'no-referrer',
+                            headers: { 'Authorization': `Bearer ${selectedToken}` }
+                        });
+                        if (response.type === 'opaque') {
+                            // For no-cors responses, we can't read the body, but we can try to download
+                            const link = document.createElement('a');
+                            link.href = url;
+                            link.download = filename;
+                            link.style.display = 'none';
+                            document.body.appendChild(link);
+                            link.click();
+                            document.body.removeChild(link);
+                            console.log('Anchor download started via no-cors method');
+                            showNotification('✅ Download initiated via no-cors method!', 'success');
+                            return;
+                        }
+                    } catch (noCorsError) {
+                        console.log('No-cors fetch failed');
+                    }
+                    // Method 4: Open in new tab as final fallback
+                    const newWindow = window.open(url, '_blank');
+                    if (newWindow) {
+                        showNotification('⚠️ Image opened in new tab. Right-click and "Save Image As" to download.', 'info');
+                    } else {
+                        showNotification('❌ Popup blocked. Please allow popups and try again, or right-click the image and "Save Image As".', 'error');
+                    }
+                } catch (error) {
+                    console.error('All download methods failed:', error);
+                    showNotification(`❌ Download failed: ${error.message}`, 'error');
+                } finally {
+                    // Reset button state
+                    if (button) {
+                        button.disabled = false;
+                        button.classList.remove('downloading');
+                        button.innerHTML = '📥 Download';
+                    }
+                }
+            }, 10); // Small delay to prevent blocking
+            return false; // Prevent default behavior
+        }
+        // Helper function to download image via canvas (works for CORS-enabled images)
+        function downloadViaCanvas(url, filename) {
+            return new Promise((resolve) => {
+                const img = new Image();
+                // Try with CORS first
+                img.crossOrigin = 'anonymous';
+                img.onload = function () {
+                    try {
+                        const canvas = document.createElement('canvas');
+                        const ctx = canvas.getContext('2d');
+                        canvas.width = img.width;
+                        canvas.height = img.height;
+                        ctx.drawImage(img, 0, 0);
+                        canvas.toBlob((blob) => {
+                            if (blob) {
+                                downloadBlob(blob, filename);
+                                resolve(true);
+                            } else {
+                                resolve(false);
+                            }
+                        }, 'image/jpeg', 0.95);
+                    } catch (error) {
+                        console.error('Canvas method failed:', error);
+                        resolve(false);
+                    }
+                };
+                img.onerror = function () {
+                    console.log('Image failed to load for canvas method (CORS issue)');
+                    resolve(false);
+                };
+                // Set a timeout to avoid hanging
+                setTimeout(() => {
+                    if (!img.complete) {
+                        console.log('Image load timeout for canvas method');
+                        resolve(false);
+                    }
+                }, 5000);
+                img.src = url;
+            });
+        }
+        // Helper function to download blob
+        function downloadBlob(blob, filename) {
+            const url = window.URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = filename;
+            link.style.display = 'none';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            // Clean up
+            setTimeout(() => {
+                window.URL.revokeObjectURL(url);
+            }, 100);
+        }
+        // Notification system
+        function showNotification(message, type = 'info') {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = `notification ${type}`;
+            notification.classList.add('show');
+            // Auto-hide after 4 seconds
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 4000);
+        }
+        // Close modal when clicking outside
+        document.getElementById('imageModal').addEventListener('click', function (e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+        // Close modal with Escape key and navigate with arrow keys
+        document.addEventListener('keydown', function (e) {
+            const modal = document.getElementById('imageModal');
+            if (modal.style.display === 'flex') {
+                if (e.key === 'Escape') {
+                    closeModal();
+                } else if (e.key === 'ArrowLeft') {
+                    navigateImage(-1);
+                } else if (e.key === 'ArrowRight') {
+                    navigateImage(1);
+                }
+            }
+        });
+        // Pagination state
+        let currentSearchTerm = '';
+        let currentPage = 1;
+        let totalPages = 1;
+        let itemsPerPage = 20;
+        
+        // Search state for load more functionality
+        let searchResults = [];
+        let currentSearchPage = 1;
+        let isLoadingMoreSearch = false;
+        // Load more search results function
+        async function loadMoreSearchResults() {
+            if (isLoadingMoreSearch || !currentSearchTerm) return;
+            
+            isLoadingMoreSearch = true;
+            const loadMoreBtn = document.getElementById('search-load-more-btn');
+            if (loadMoreBtn) {
+                loadMoreBtn.disabled = true;
+                loadMoreBtn.innerHTML = '📄 Loading...';
+            }
+            
+            try {
+                currentSearchPage++;
+                console.log(`Loading more search results for "${currentSearchTerm}", page: ${currentSearchPage}`);
+                
+                const response = await fetch(`${window.API_BASE_URL}/search_images?model_name=${currentSearchTerm}&page=${currentSearchPage}&per_page=${itemsPerPage}`,{headers: { 'Authorization': `Bearer ${selectedToken}`}});
+                
+                if (!response.ok) {
+                    throw new Error(`Search failed: ${response.status} ${response.statusText}`);
+                }
+                
+                const newResults = await response.json();
+                console.log('Load more search results:', newResults);
+                
+                if (newResults.success && newResults.images && newResults.images.length > 0) {
+                    // Add new images to existing results
+                    searchResults = searchResults.concat(newResults.images);
+                    
+                    // Generate HTML for new images
+                    let newHistoryHTML = '';
+                    const startIndex = searchResults.length - newResults.images.length;
+                    newResults.images.forEach((image, index) => {
+                        try {
+                            const cardHTML = generateImageCardWithLazyLoading(image, startIndex + index);
+                            if (cardHTML) {
+                                newHistoryHTML += cardHTML;
+                            }
+                        } catch (error) {
+                            console.error(`Error generating card for image ${startIndex + index}:`, error);
+                        }
+                    });
+                    
+                    // Append new images to existing grid
+                    const content = document.getElementById('history-content');
+                    const existingGrid = content.querySelector('.history-grid');
+                    if (existingGrid) {
+                        existingGrid.innerHTML += newHistoryHTML;
+                    }
+                    
+                    // Update load more button
+                    if (newResults.pagination && newResults.pagination.has_next) {
+                        if (loadMoreBtn) {
+                            loadMoreBtn.disabled = false;
+                            loadMoreBtn.innerHTML = '📄 Load More Images';
+                        }
+                    } else {
+                        // No more results, hide the button
+                        if (loadMoreBtn) {
+                            loadMoreBtn.style.display = 'none';
+                        }
+                    }
+                    
+                    // Re-bind download events for new buttons
+                    setTimeout(bindDownloadEvents, 100);
+                    
+                    console.log(`Loaded ${newResults.images.length} more images. Total: ${searchResults.length}`);
+                } else {
+                    // No more results
+                    if (loadMoreBtn) {
+                        loadMoreBtn.style.display = 'none';
+                    }
+                }
+                
+            } catch (error) {
+                console.error('Error loading more search results:', error);
+                if (loadMoreBtn) {
+                    loadMoreBtn.disabled = false;
+                    loadMoreBtn.innerHTML = '📄 Load More Images';
+                }
+            } finally {
+                isLoadingMoreSearch = false;
+            }
+        }
+
+        // Search functionality
+        async function searchImages(page = 1) {
+            const searchInput = document.getElementById('model-search-input');
+            const searchTerm = searchInput.value.trim();
+            if (!searchTerm) {
+                showNotification('Please enter a search term', 'error');
+                return;
+            }
+            // Update pagination state
+            currentSearchTerm = searchTerm;
+            currentPage = page;
+            currentSearchPage = page;
+            searchResults = []; // Reset search results for new search
+            
+            // Hide any existing load more buttons
+            const existingLoadMoreBtn = document.getElementById('search-load-more-btn');
+            const historyLoadMoreContainer = document.getElementById('load-more-container');
+            if (existingLoadMoreBtn) {
+                existingLoadMoreBtn.style.display = 'none';
+            }
+            if (historyLoadMoreContainer) {
+                historyLoadMoreContainer.style.display = 'none';
+            }
+            
+            const searchBtn = document.getElementById('search-images-btn');
+            const originalText = searchBtn.innerHTML;
+            <!-- searchBtn.innerHTML = '<div class="loading-spinner" style="width: 16px; height: 16px; margin-right: 0.5rem;"></div>Searching...'; -->
+            searchBtn.disabled = true;
+            try {
+                console.log(`Searching for model: ${searchTerm}, page: ${page}, per_page: ${itemsPerPage}`);
+                const response = await fetch(`${window.API_BASE_URL}/search_images?model_name=${searchTerm}&page=${currentPage}&per_page=${perPage}`, {headers: { 'Authorization': `Bearer ${selectedToken}` }});
+                if (!response.ok) {
+                    throw new Error(`Search failed: ${response.status} ${response.statusText}`);
+                }
+                const searchResultsData = await response.json();
+                console.log('Search results:', searchResultsData);
+                // Debug: Log the structure of the first image if available
+                if (searchResultsData.images && searchResultsData.images.length > 0) {
+                    console.log('First image structure:', searchResultsData.images[0]);
+                    console.log('Available properties:', Object.keys(searchResultsData.images[0]));
+                }
+                // Update pagination info
+                if (searchResultsData.pagination) {
+                    totalPages = searchResultsData.pagination.total_pages;
+                }
+                // Store search results and display them
+                searchResults = searchResultsData.images || [];
+                displaySearchResults(searchResultsData, searchTerm);
+                // Show notification with proper count
+                // if (searchResults.success && searchResults.images) {
+                //     showNotification(`Found ${searchResults.images.length} images for "${searchTerm}" (Page ${page} of ${totalPages}) - Showing ${itemsPerPage} per page`, 'success');
+                // } else {
+                //     showNotification(`No images found for "${searchTerm}"`, 'info');
+                // }
+            } catch (error) {
+                console.error('Search error:', error);
+                showNotification(`Search failed: ${error.message}`, 'error');
+            } finally {
+                searchBtn.innerHTML = originalText;
+                searchBtn.disabled = false;
+            }
+        }
+        function displaySearchResults(results, searchTerm) {
+    const content = document.getElementById('history-content');
+    const historyMessage = document.getElementById('history-message');
+    if (!results || !results.success || !results.images || results.images.length === 0) {
+        content.innerHTML = `
+            <div style="text-align: center; padding: 3rem; color: #6c757d;">
+                <div style="font-size: 3rem; margin-bottom: 1rem;">🔍</div>
+                <h3>No images found</h3>
+                <p>No images found for model "${searchTerm}"</p>
+                <button onclick="clearSearch()" style="margin-top: 1rem; padding: 0.5rem 1rem; background: #007bff; color: white; border: none; border-radius: 6px; cursor: pointer;">
+                    Clear Search
+                </button>
+            </div>
+        `;
+        historyMessage.textContent = `Search results for "${searchTerm}"`;
+        return;
+    }
+    // Create a grid container for the results with lazy loading
+    let historyHTML = '';
+    console.log('Displaying search results:', results.images.length, 'images');
+    results.images.forEach((image, index) => {
+        try {
+            console.log(`Generating card for image ${index}:`, image.filename);
+            const cardHTML = generateImageCardWithLazyLoading(image, index);
+            if (cardHTML) {
+                historyHTML += cardHTML;
+                console.log(`Card generated successfully for ${image.filename}`);
+            } else {
+                console.log(`No card HTML generated for ${image.filename}`);
+            }
+        } catch (error) {
+            console.error(`Error generating card for image ${index}:`, error);
+            console.error('Image object:', image);
+        }
+    });
+    console.log('Total HTML length:', historyHTML.length);
+    // Set the innerHTML to include the grid and load more button
+    content.innerHTML = `
+        <div class="history-grid">
+            ${historyHTML}
+        </div>
+        ${results.pagination && results.pagination.has_next ? `
+            <div style="text-align: center; margin-top: 2rem;">
+                <button id="search-load-more-btn" onclick="loadMoreSearchResults()"
+                        style="padding: 1rem 2rem; background: linear-gradient(135deg, #007bff, #0056b3); color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; font-size: 1rem; box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);">
+                    📄 Load More Images
+                </button>
+            </div>
+        ` : ''}
+    `;
+    // Update pagination info if available
+    if (results.pagination) {
+        const paginationInfo = results.pagination;
+        // Use the message from API which already contains page info
+        historyMessage.textContent = results.message;
+    } else {
+        historyMessage.textContent = `Search results for "${searchTerm}" (${results.images.length} images)`;
+    }
+    // Re-bind download events for the newly created buttons
+    setTimeout(bindDownloadEvents, 100);
+}
+// Initialize lazy loading with intersection observer
+function initializeLazyLoading() {
+    const lazyImages = document.querySelectorAll('.lazy-image');
+    const lazyItems = document.querySelectorAll('.lazy-load-item');
+    if (lazyImages.length === 0) return;
+    const imageObserver = new IntersectionObserver((entries, observer) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const img = entry.target;
+                const lazyItem = img.closest('.lazy-load-item');
+                // Load the image
+                img.src = img.dataset.src;
+                img.style.display = 'block';
+                img.onload = () => {
+                    // Hide placeholder and show image
+                    const placeholder = img.previousElementSibling;
+                    if (placeholder) {
+                        placeholder.style.display = 'none';
+                    }
+                    img.classList.add('loaded');
+                    // Animate the item
+                    if (lazyItem) {
+                        lazyItem.classList.add('loaded');
+                    }
+                };
+                img.onerror = () => {
+                    // Show error state
+                    const placeholder = img.previousElementSibling;
+                    const errorDiv = img.nextElementSibling;
+                    if (placeholder) placeholder.style.display = 'none';
+                    if (errorDiv) errorDiv.style.display = 'flex';
+                    // Still animate the item
+                    if (lazyItem) {
+                        lazyItem.classList.add('loaded');
+                    }
+                };
+                observer.unobserve(img);
+            }
+        });
+    }, {
+        rootMargin: '50px 0px',
+        threshold: 0.1
+    });
+    lazyImages.forEach(img => {
+        imageObserver.observe(img);
+    });
+}
+        function clearSearch() {
+            const searchInput = document.getElementById('model-search-input');
+            searchInput.value = '';
+            // Reset pagination state
+            currentSearchTerm = '';
+            currentPage = 1;
+            totalPages = 1;
+            
+            // Hide search load more button
+            const searchLoadMoreBtn = document.getElementById('search-load-more-btn');
+            if (searchLoadMoreBtn) {
+                searchLoadMoreBtn.style.display = 'none';
+            }
+            
+            // Reload the original history
+            loadHistory();
+            const historyMessage = document.getElementById('history-message');
+            historyMessage.textContent = '';
+            showNotification('Search cleared', 'info');
+        }
+        // Generate pagination controls HTML
+        function generatePaginationControls() {
+            if (totalPages <= 1) return '';
+            let paginationHTML = '<div class="pagination-container">';
+            paginationHTML += '<div class="pagination">';
+            // Previous button
+            if (currentPage > 1) {
+                paginationHTML += `<button class="pagination-btn" onclick="goToPage(${currentPage - 1})" title="Previous Page">
+                    <span>←</span> Previous
+                </button>`;
+            } else {
+                paginationHTML += `<button class="pagination-btn disabled" disabled>
+                    <span>←</span> Previous
+                </button>`;
+            }
+            // Page numbers
+            const startPage = Math.max(1, currentPage - 2);
+            const endPage = Math.min(totalPages, currentPage + 2);
+            if (startPage > 1) {
+                paginationHTML += `<button class="pagination-btn" onclick="goToPage(1)">1</button>`;
+                if (startPage > 2) {
+                    paginationHTML += '<span class="pagination-ellipsis">...</span>';
+                }
+            }
+            for (let i = startPage; i <= endPage; i++) {
+                if (i === currentPage) {
+                    paginationHTML += `<button class="pagination-btn active">${i}</button>`;
+                } else {
+                    paginationHTML += `<button class="pagination-btn" onclick="goToPage(${i})">${i}</button>`;
+                }
+            }
+            if (endPage < totalPages) {
+                if (endPage < totalPages - 1) {
+                    paginationHTML += '<span class="pagination-ellipsis">...</span>';
+                }
+                paginationHTML += `<button class="pagination-btn" onclick="goToPage(${totalPages})">${totalPages}</button>`;
+            }
+            // Next button
+            if (currentPage < totalPages) {
+                paginationHTML += `<button class="pagination-btn" onclick="goToPage(${currentPage + 1})" title="Next Page">
+                    Next <span>→</span>
+                </button>`;
+            } else {
+                paginationHTML += `<button class="pagination-btn disabled" disabled>
+                    Next <span>→</span>
+                </button>`;
+            }
+            paginationHTML += '</div>';
+            paginationHTML += `<div class="pagination-info">Page ${currentPage} of ${totalPages}</div>`;
+            paginationHTML += '</div>';
+            return paginationHTML;
+        }
+        // Navigate to specific page
+        function goToPage(page) {
+            if (page >= 1 && page <= totalPages && page !== currentPage) {
+                searchImages(page);
+            }
+        }
+        // Update items per page
+        function updateItemsPerPage() {
+            const selectElement = document.getElementById('items-per-page');
+            const newItemsPerPage = parseInt(selectElement.value);
+            console.log(`Items per page changed from ${itemsPerPage} to ${newItemsPerPage}`);
+            itemsPerPage = newItemsPerPage;
+            // Update visual indicator
+            const indicator = document.getElementById('current-per-page-indicator');
+            if (indicator) {
+                indicator.textContent = `(${itemsPerPage} per page)`;
+            }
+            // Reset to page 1 when changing items per page
+            if (currentSearchTerm) {
+                console.log(`Re-searching with new items per page: ${itemsPerPage}`);
+                searchImages(1);
+            }
+        }
+        // Generate image card with lazy loading
+        function generateImageCardWithLazyLoading(image, index) {
+            console.log('generateImageCardWithLazyLoading called with:', image, index);
+            
+            // Add null checks for image properties
+            if (!image) {
+                console.error('Image object is null or undefined');
+                return '';
+            }
+            // Handle search API response structure (filename, size, created_time, modified_time)
+            let imagePath = image.path;
+            console.log('Image path resolved to:', imagePath);
+            
+            if (!imagePath) {
+                console.error('No image path found for image:', image);
+                return '';
+            }
+            // For search results, construct the image URL using the prompt_images endpoint
+            const imageUrl = `${window.API_BASE_URL}/${imagePath}`;
+            console.log('Image URL constructed:', imageUrl);
+            const html = `
+                <div class="history-item lazy-load-item" data-index="${index}">
+                    <div class="lazy-image-container">
+                        <div class="lazy-placeholder">
+                            <div class="lazy-spinner"></div>
+                            <p style="color: #6c757d; font-size: 0.9rem; margin-top: 0.5rem;">Loading...</p>
+                        </div>
+                        <img class="lazy-image" 
+                             src="${imageUrl}" 
+                             alt="${image.filename || 'Generated Image'}"
+                             style="width: 100%; height: 200px; object-fit: cover; cursor: pointer;"
+                             onclick="openModal('${imageUrl}', ${index})"
+                             onload="this.style.display='block'; this.previousElementSibling.style.display='none';"
+                             onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                        <div class="image-error" style="display: none; width: 100%; height: 200px; background: #f8f9fa; display: flex; align-items: center; justify-content: center; color: #6c757d;">
+                            <div style="text-align: center;">
+                                <div style="font-size: 2rem; margin-bottom: 0.5rem;">📷</div>
+                                <p style="margin: 0; font-size: 0.9rem;">Image not found</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="history-content">
+                        <div class="history-title">${image.filename || 'Generated Image'}</div>
+                        <div class="history-meta">
+                            <span class="history-date">${formatDate(image.created_time)}</span>
+                            <span class="history-service ${getServiceClass(image.filename)}">${getServiceName(image.filename)}</span>
+                        </div>
+                        <div class="history-size">${formatFileSize(image.size || 0)}</div>
+                        <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
+                            <button class="btn-download-improved" 
+                                    data-url="${imageUrl}" 
+                                    data-filename="${image.filename || 'image.jpg'}"
+                                    id="download-btn-${image.filename ? image.filename.replace(/[^a-zA-Z0-9]/g, '') : index}"
+                                    style="flex: 1; padding: 0.5rem; background: #007bff; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 0.9rem; font-weight: 500;">
+                                📥 Download
+                            </button>
+                            <button onclick="openModal('${imageUrl}', ${index})" 
+                                    style="flex: 1; padding: 0.5rem; background: #28a745; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 0.9rem; font-weight: 500;">
+                                👁️ View
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            console.log('Generated HTML for', image.filename, 'length:', html.length);
+            return html;
+        }
+        // Add hover effects for search input
+        document.addEventListener('DOMContentLoaded', function() {
+            const searchInput = document.getElementById('model-search-input');
+            if (searchInput) {
+                searchInput.addEventListener('focus', function() {
+                    this.style.borderColor = '#007bff';
+                });
+                searchInput.addEventListener('blur', function() {
+                    this.style.borderColor = '#e9ecef';
+                });
+            }
+        });
+    </script>
+</body>
+</html>

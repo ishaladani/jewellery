@@ -1,0 +1,1737 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Positive Negative Search</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="config.js"></script>
+    <style>
+        .positive-negative-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .main-search-box {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            margin-bottom: 1.5rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .main-search-box:focus {
+            outline: none;
+            border-color: #007bff;
+            box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+        }
+
+        .parse-button {
+            background: linear-gradient(135deg, #007bff, #0056b3);
+            color: white;
+            border: none;
+            padding: 0.75rem 2rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-bottom: 2rem;
+            transition: all 0.3s ease;
+        }
+
+        .parse-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);
+        }
+
+        .parse-button:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .controls-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .section-container {
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 1.5rem;
+            background: #f8f9fa;
+        }
+
+        .section-container.positive {
+            border-color: #28a745;
+            background: linear-gradient(135deg, #f8fff9, #e8f5e8);
+        }
+
+        .section-container.negative {
+            border-color: #dc3545;
+            background: linear-gradient(135deg, #fff8f8, #f5e8e8);
+        }
+
+        .section-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid;
+        }
+
+        .section-title.positive {
+            color: #28a745;
+            border-color: #28a745;
+        }
+
+        .section-title.negative {
+            color: #dc3545;
+            border-color: #dc3545;
+        }
+
+        .parsed-text {
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            min-height: 50px;
+            font-style: italic;
+            color: #6c757d;
+        }
+
+        .parsed-text.has-content {
+            color: #495057;
+            font-style: normal;
+            font-weight: 500;
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .control-label {
+            font-weight: 500;
+            color: #495057;
+            min-width: 120px;
+        }
+
+        .slider-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .slider {
+            flex: 1;
+            appearance: none;
+            height: 6px;
+            border-radius: 3px;
+            background: #e9ecef;
+            outline: none;
+        }
+
+        .slider::-webkit-slider-thumb {
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #007bff;
+            cursor: pointer;
+        }
+
+        .slider-value {
+            min-width: 60px;
+            font-weight: bold;
+            color: #007bff;
+        }
+
+        .unified-search-section {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .unified-search-button {
+            background: linear-gradient(135deg, #28a745, #20963a);
+            color: white;
+            border: none;
+            padding: 1rem 3rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        .unified-search-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+        }
+
+        .unified-search-button:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .results-section {
+            margin-top: 2rem;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .results-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #495057;
+        }
+
+        .results-count {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+
+        .legend {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .legend-box {
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+            border: 1px solid #dee2e6;
+        }
+
+        .legend-positive {
+            background: white;
+        }
+
+        .legend-negative {
+            background: #f8f9fa;
+            opacity: 0.4;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .result-item {
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            overflow: hidden;
+            background: white;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .result-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .result-item.negative-match {
+            opacity: 0.4;
+            background: #f8f9fa;
+            position: relative;
+        }
+
+        .result-item.negative-match::before {
+            content: "EXCLUDED";
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: rgba(220, 53, 69, 0.9);
+            color: white;
+            padding: 2px 6px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            border-radius: 4px;
+            z-index: 2;
+        }
+
+        .result-image {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+        }
+
+        .result-item.negative-match .result-image {
+            filter: grayscale(70%) brightness(0.8);
+        }
+
+        .result-details {
+            padding: 1rem;
+        }
+
+        .match-score {
+            font-weight: bold;
+            color: #007bff;
+            margin-bottom: 0.5rem;
+        }
+
+        .result-item.negative-match .match-score {
+            color: #6c757d;
+        }
+
+        .product-sku {
+            font-size: 0.9rem;
+            color: #6c757d;
+            margin-bottom: 0.25rem;
+        }
+
+        .product-title {
+            font-size: 0.9rem;
+            color: #495057;
+            line-height: 1.3;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #007bff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 0.5rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 0.75rem;
+            border-radius: 6px;
+            margin-top: 1rem;
+        }
+
+        .no-results {
+            text-align: center;
+            color: #6c757d;
+            font-style: italic;
+            padding: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .controls-section {
+                grid-template-columns: 1fr;
+            }
+            
+            .control-group {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .control-label {
+                min-width: auto;
+                margin-bottom: 0.5rem;
+            }
+        }
+
+        /* MODAL STYLES */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            margin: 5% auto;
+            padding: 2rem;
+            border: none;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            position: absolute;
+            top: 1rem;
+            right: 1.5rem;
+            cursor: pointer;
+            z-index: 1001;
+        }
+
+        .close:hover,
+        .close:focus {
+            color: #000;
+            text-decoration: none;
+        }
+
+        .modal-content h3 {
+            margin-top: 0;
+            margin-bottom: 1.5rem;
+            color: #495057;
+            border-bottom: 2px solid #e9ecef;
+            padding-bottom: 0.75rem;
+        }
+
+        #modal-info {
+            margin: 0;
+            line-height: 1.6;
+        }
+
+        .modal-image {
+            max-width: 100%;
+            max-height: 400px;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .modal-btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .modal-btn-primary {
+            background: #007bff;
+            color: white;
+        }
+
+        .modal-btn-primary:hover {
+            background: #0056b3;
+            transform: translateY(-1px);
+        }
+
+        .modal-btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .modal-btn-secondary:hover {
+            background: #545b62;
+            transform: translateY(-1px);
+        }
+
+        .modal-btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .modal-btn-success:hover {
+            background: #218838;
+            transform: translateY(-1px);
+        }
+
+        /* Search results modal styles */
+        .search-results-modal-content {
+            max-width: 1000px;
+            width: 95%;
+        }
+
+        .search-result-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+
+        .search-result-grid-item {
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: white;
+        }
+
+        .search-result-grid-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            border-color: #007bff;
+        }
+
+        .search-result-grid-item img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+        }
+
+        .search-result-info {
+            padding: 0.75rem;
+        }
+
+        .search-result-title {
+            font-weight: 500;
+            margin: 0 0 0.25rem 0;
+            color: #495057;
+            font-size: 0.9rem;
+        }
+
+        .search-result-match {
+            margin: 0;
+            color: #28a745;
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .modal-footer {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid #e9ecef;
+            text-align: center;
+        }
+
+        .close-btn {
+            padding: 0.5rem 1.5rem;
+            background: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .close-btn:hover {
+            background: #545b62;
+        }
+
+        /* Loading spinner */
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #007bff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Notification animations */
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes slideOut {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(100%); opacity: 0; }
+        }
+
+        /* Responsive modal */
+        @media (max-width: 768px) {
+            .modal-content {
+                margin: 10% auto;
+                width: 95%;
+                padding: 1.5rem;
+            }
+
+            .modal-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .modal-btn {
+                width: 100%;
+                max-width: 200px;
+            }
+
+            .search-result-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+                gap: 0.75rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Jewelry Image Search</h1>
+        <p class="subtitle">Parse your search query into positive and negative desires, then search with excluded items greyed out.</p>
+
+        <div class="search-tabs">
+            <a class="tab-button" href="index.html#image">🖼️ Image Search</a>
+            <a class="tab-button" href="index.html#text">🔍 Text Search</a>
+            <a class="tab-button" href="index.html#hybrid">🧬 Hybrid Search</a>
+            <a class="tab-button" href="keyword.html">🔑 Keyword Search</a>
+            <a class="tab-button" href="ai-jewelry.html">🔍 AI Jewelry Design</a>
+            <a class="tab-button" href="apply-jewelry.html">📋 Apply Jewelry</a>
+            <a class="tab-button" href="jewelryStudio.html">💎 Jewelry Studio</a>
+            <a class="tab-button" href="history.html">📚 History</a>
+            <a class="tab-button active" href="positive-negative.html">➕➖ Positive Negative</a>
+        </div>
+
+        <div class="positive-negative-container">
+            <!-- Main Search Input -->
+            <div class="main-search-section">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <h3 style="margin: 0;">Enter Your Search Query</h3>
+                    <!-- Settings Button -->
+                    <div style="position: relative;">
+                        <button id="settings-btn" style="background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 8px; padding: 0.75rem; cursor: pointer; transition: all 0.3s ease; display: flex; align-items: center; justify-content: center;">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#495057" stroke-width="2">
+                                <circle cx="12" cy="12" r="3"></circle>
+                                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1 1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                            </svg>
+                        </button>
+                        <div id="settings-dropdown" style="display: none; position: absolute; top: 100%; right: 0; background: white; border: 1px solid #dee2e6; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); z-index: 1000; min-width: 200px; margin-top: 0.5rem;">
+                            <div style="padding: 1rem; border-bottom: 1px solid #e9ecef;">
+                                <h4 style="margin: 0 0 0.5rem 0; color: #495057; font-size: 1rem;">Parse Model</h4>
+                                <p style="margin: 0; color: #6c757d; font-size: 0.85rem;">Select the AI model for parsing</p>
+                            </div>
+                            <div style="padding: 0.5rem;">
+                                <label style="display: flex; align-items: center; padding: 0.75rem; cursor: pointer; border-radius: 4px; transition: background-color 0.2s ease;">
+                                    <input type="radio" name="parse-model" value="openai/gpt-4o-mini" checked style="margin-right: 0.75rem;">
+                                    <div>
+                                        <div style="font-weight: 500; color: #495057;">ChatGPT</div>
+                                        <div style="font-size: 0.8rem; color: #6c757d;">GPT-4o Mini</div>
+                                    </div>
+                                </label>
+                                <label style="display: flex; align-items: center; padding: 0.75rem; cursor: pointer; border-radius: 4px; transition: background-color 0.2s ease;">
+                                    <input type="radio" name="parse-model" value="gemini-1.5-flash" style="margin-right: 0.75rem;">
+                                    <div>
+                                        <div style="font-weight: 500; color: #495057;">Gemini</div>
+                                        <div style="font-size: 0.8rem; color: #6c757d;">Gemini 1.5 Flash</div>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <textarea 
+                    id="main-search-input" 
+                    class="main-search-box" 
+                    placeholder="e.g., 'Rose gold necklace without diamond' or 'Silver ring excluding pearls and gold accents'"
+                    rows="3"
+                ></textarea>
+                <button id="parse-button" class="parse-button">Parse Query</button>
+            </div>
+
+            <!-- Controls Section -->
+            <div class="controls-section">
+                <!-- Positive Section -->
+                <div class="section-container positive">
+                    <h3 class="section-title positive">✅ Positive (What you want)</h3>
+                    <div id="positive-text" class="parsed-text">Enter a query above and click "Parse Query"</div>
+                    
+                    <div class="control-group">
+                        <label class="control-label">Number of Results:</label>
+                        <div class="slider-container">
+                            <input type="range" id="positive-quantity-slider" class="slider" min="1" max="100" value="20">
+                            <span id="positive-quantity-value" class="slider-value">20</span>
+                        </div>
+                    </div>
+                    <div class="control-group">
+                        <label class="control-label">Accuracy:</label>
+                        <div class="slider-container">
+                            <input type="range" id="positive-accuracy-slider" class="slider" min="10" max="100" value="50">
+                            <span id="positive-accuracy-value" class="slider-value">50%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Negative Section -->
+                <div class="section-container negative">
+                    <h3 class="section-title negative">❌ Negative (What to exclude)</h3>
+                    <div id="negative-text" class="parsed-text">Enter a query above and click "Parse Query"</div>
+                    
+                    <div class="control-group">
+                        <label class="control-label">Number of Results:</label>
+                        <div class="slider-container">
+                            <input type="range" id="negative-quantity-slider" class="slider" min="1" max="100" value="20">
+                            <span id="negative-quantity-value" class="slider-value">20</span>
+                        </div>
+                    </div>
+                    <div class="control-group">
+                        <label class="control-label">Accuracy:</label>
+                        <div class="slider-container">
+                            <input type="range" id="negative-accuracy-slider" class="slider" min="10" max="100" value="50">
+                            <span id="negative-accuracy-value" class="slider-value">50%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Unified Search Button -->
+            <div class="unified-search-section">
+                <button id="unified-search-button" class="unified-search-button" disabled>🔍 Search with Exclusions</button>
+            </div>
+
+            <!-- Results Section -->
+            <div id="results-section" class="results-section" style="display: none;">
+                <div class="results-header">
+                    <h3 class="results-title">Search Results</h3>
+                    <div id="results-count" class="results-count"></div>
+                </div>
+                
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-box legend-positive"></div>
+                        <span>Matching items</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-box legend-negative"></div>
+                        <span>Excluded items (greyed out)</span>
+                    </div>
+                </div>
+                
+                <div id="results-grid" class="results-grid"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+         
+        // DOM Elements
+        const mainSearchInput = document.getElementById('main-search-input');
+        const parseButton = document.getElementById('parse-button');
+        const positiveText = document.getElementById('positive-text');
+        const negativeText = document.getElementById('negative-text');
+        const unifiedSearchButton = document.getElementById('unified-search-button');
+        const resultsSection = document.getElementById('results-section');
+        const resultsGrid = document.getElementById('results-grid');
+        const resultsCount = document.getElementById('results-count');
+        
+        // Settings elements
+        const settingsBtn = document.getElementById('settings-btn');
+        const settingsDropdown = document.getElementById('settings-dropdown');
+        const parseModelRadios = document.querySelectorAll('input[name="parse-model"]');
+
+        // Slider elements
+        const positiveQuantitySlider = document.getElementById('positive-quantity-slider');
+        const positiveQuantityValue = document.getElementById('positive-quantity-value');
+        const positiveAccuracySlider = document.getElementById('positive-accuracy-slider');
+        const positiveAccuracyValue = document.getElementById('positive-accuracy-value');
+        const negativeQuantitySlider = document.getElementById('negative-quantity-slider');
+        const negativeQuantityValue = document.getElementById('negative-quantity-value');
+        const negativeAccuracySlider = document.getElementById('negative-accuracy-slider');
+        const negativeAccuracyValue = document.getElementById('negative-accuracy-value');
+
+        // State
+        let parsedData = null;
+        let positiveResults = [];
+        let negativeResults = [];
+        let selectedParseModel = localStorage.getItem('selectedParseModel') || 'openai/gpt-4o-mini';
+
+        // Initialize settings
+        function initSettings() {
+            // Set initial radio button state from localStorage
+            parseModelRadios.forEach(radio => {
+                if (radio.value === selectedParseModel) {
+                    radio.checked = true;
+                }
+            });
+
+            // Toggle settings dropdown
+            settingsBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                settingsDropdown.style.display = settingsDropdown.style.display === 'none' ? 'block' : 'none';
+            });
+
+            // Close dropdown when clicking outside
+            document.addEventListener('click', (e) => {
+                if (!settingsBtn.contains(e.target) && !settingsDropdown.contains(e.target)) {
+                    settingsDropdown.style.display = 'none';
+                }
+            });
+
+            // Handle parse model selection
+            parseModelRadios.forEach(radio => {
+                radio.addEventListener('change', (e) => {
+                    selectedParseModel = e.target.value;
+                    localStorage.setItem('selectedParseModel', selectedParseModel);
+                    
+                    // Show notification about model change
+                    showModelChangeNotification(selectedParseModel);
+                    
+                    // Close dropdown after selection
+                    setTimeout(() => {
+                        settingsDropdown.style.display = 'none';
+                    }, 500);
+                });
+            });
+        }
+
+        // Show notification when parse model is changed
+        function showModelChangeNotification(model) {
+            const modelNames = {
+                'openai/gpt-4o-mini': 'ChatGPT (GPT-4o Mini)',
+                'gemini-1.5-flash': 'Gemini (1.5 Flash)'
+            };
+            
+            const modelIcons = {
+                'openai/gpt-4o-mini': '🤖',
+                'gemini-1.5-flash': '💎'
+            };
+            
+            const modelName = modelNames[model] || model;
+            const modelIcon = modelIcons[model] || '⚙️';
+            
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 1rem 1.5rem;
+                border-radius: 8px;
+                color: white;
+                font-weight: 500;
+                z-index: 10000;
+                max-width: 350px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                transform: translateX(100%);
+                transition: transform 0.3s ease;
+                background: linear-gradient(135deg, #007bff, #0056b3);
+                border-left: 4px solid #28a745;
+            `;
+            
+            notification.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                    <span style="font-size: 1.2rem;">${modelIcon}</span>
+                    <div>
+                        <div style="font-weight: 600; margin-bottom: 0.25rem;">Parse Model Updated!</div>
+                        <div style="font-size: 0.9rem; opacity: 0.9;">Now using ${modelName}</div>
+                        <div style="font-size: 0.8rem; opacity: 0.8; margin-top: 0.25rem;">Setting saved for future use</div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Animate in
+            setTimeout(() => {
+                notification.style.transform = 'translateX(0)';
+            }, 100);
+            
+            // Remove after 3 seconds
+            setTimeout(() => {
+                notification.style.transform = 'translateX(100%)';
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 300);
+            }, 3000);
+        }
+
+        // Initialize slider handlers
+        function initSliders() {
+            positiveQuantitySlider.addEventListener('input', () => {
+                positiveQuantityValue.textContent = positiveQuantitySlider.value;
+            });
+
+            positiveAccuracySlider.addEventListener('input', () => {
+                positiveAccuracyValue.textContent = positiveAccuracySlider.value + '%';
+            });
+
+            negativeQuantitySlider.addEventListener('input', () => {
+                negativeQuantityValue.textContent = negativeQuantitySlider.value;
+            });
+
+            negativeAccuracySlider.addEventListener('input', () => {
+                negativeAccuracyValue.textContent = negativeAccuracySlider.value + '%';
+            });
+        }
+
+        // Parse query function
+        async function parseQuery() {
+            const query = mainSearchInput.value.trim();
+            if (!query) {
+                alert('Please enter a search query');
+                return;
+            }
+
+            parseButton.disabled = true;
+            parseButton.innerHTML = '<span class="loading-spinner"></span>Parsing...';
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/parse`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('selectedClientToken')}`
+                    },
+                    body: JSON.stringify({ 
+                        text: query,
+                        model: selectedParseModel
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! Status: ${response.status}`);
+                }
+
+                parsedData = await response.json();
+                console.log('Parsed data:', parsedData);
+                
+                // Update UI with parsed results
+                updateParsedResults();
+                
+            } catch (error) {
+                console.error('Parse Error:', error);
+                showError('Error parsing query: ' + error.message);
+            } finally {
+                parseButton.disabled = false;
+                parseButton.textContent = 'Parse Query';
+            }
+        }
+
+        // Update parsed results display
+        function updateParsedResults() {
+            if (!parsedData) return;
+
+            // Update positive text
+            if (parsedData.positive && parsedData.positive !== 'Null') {
+                positiveText.textContent = parsedData.positive;
+                positiveText.classList.add('has-content');
+            } else {
+                positiveText.textContent = 'No positive desires found';
+                positiveText.classList.remove('has-content');
+            }
+
+            // Update negative text
+            if (parsedData.negative && parsedData.negative !== 'Null') {
+                negativeText.textContent = parsedData.negative;
+                negativeText.classList.add('has-content');
+            } else {
+                negativeText.textContent = 'No negative desires found';
+                negativeText.classList.remove('has-content');
+            }
+
+            // Enable unified search button if we have positive data
+            unifiedSearchButton.disabled = !parsedData.positive || parsedData.positive === 'Null';
+            
+            // Hide previous results
+            resultsSection.style.display = 'none';
+        }
+
+        // Perform unified search
+        async function performUnifiedSearch() {
+            if (!parsedData || !parsedData.positive || parsedData.positive === 'Null') {
+                alert('Please parse a query first');
+                return;
+            }
+
+            unifiedSearchButton.disabled = true;
+            unifiedSearchButton.innerHTML = '<span class="loading-spinner"></span>Searching...';
+            resultsGrid.innerHTML = '';
+            resultsSection.style.display = 'block';
+
+            try {
+                // Search for positive results
+                console.log('Searching for positive:', parsedData.positive);
+                const positivePromise = searchText(
+                    parsedData.positive, 
+                    positiveQuantitySlider.value, 
+                    positiveAccuracySlider.value
+                );
+                
+                // Search for negative results (if any)
+                let negativePromise = Promise.resolve([]);
+                if (parsedData.negative && parsedData.negative !== 'Null') {
+                    console.log('Searching for negative:', parsedData.negative);
+                    negativePromise = searchText(
+                        parsedData.negative, 
+                        negativeQuantitySlider.value, 
+                        negativeAccuracySlider.value
+                    );
+                }
+
+                // Wait for both searches to complete
+                const [positiveRes, negativeRes] = await Promise.all([positivePromise, negativePromise]);
+                
+                positiveResults = positiveRes;
+                negativeResults = negativeRes;
+                
+                console.log(`Found ${positiveResults.length} positive results, ${negativeResults.length} negative results`);
+                
+                // Display combined results
+                displayCombinedResults();
+
+            } catch (error) {
+                console.error('Search Error:', error);
+                showError('Error performing search: ' + error.message);
+            } finally {
+                unifiedSearchButton.disabled = false;
+                unifiedSearchButton.textContent = '🔍 Search with Exclusions';
+            }
+        }
+
+        // Search text function
+        async function searchText(query, topK, minPercent) {
+            const formData = new FormData();
+            formData.append('query', query);
+            formData.append('top_k', topK);
+            formData.append('min_percent', minPercent);
+
+            const response = await fetch(`${API_BASE_URL}/search/text`, {
+                method: 'POST',
+                body: formData,
+                headers: { 'Authorization': `Bearer ${localStorage.getItem('selectedClientToken')}` }
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP error! Status: ${response.status}`);
+            }
+
+            return await response.json();
+        }
+
+        // Display combined results
+        function displayCombinedResults() {
+            resultsGrid.innerHTML = '';
+            
+            if (!positiveResults || positiveResults.length === 0) {
+                resultsGrid.innerHTML = '<div class="no-results">No results found for your search.</div>';
+                resultsCount.textContent = '0 results';
+                return;
+            }
+
+            // Create map of negative SKUs to their match data for quick lookup
+            const negativeResultsMap = new Map();
+            negativeResults.forEach(hit => {
+                if (hit.sku) {
+                    negativeResultsMap.set(hit.sku, hit);
+                }
+            });
+            
+            let excludedCount = 0;
+            
+            positiveResults.forEach(hit => {
+                const resultItem = document.createElement('div');
+                resultItem.className = 'result-item';
+                
+                // Check if this item appears in negative results
+                const negativeMatch = negativeResultsMap.get(hit.sku);
+                const isExcluded = !!negativeMatch;
+                if (isExcluded) {
+                    resultItem.classList.add('negative-match');
+                    excludedCount++;
+                }
+
+                const img = document.createElement('img');
+                img.className = 'result-image';             
+                
+                img.src = `${API_BASE_URL}/${hit.image_path}`;
+                img.alt = hit.title || hit.sku || 'Product image';
+                img.loading = 'lazy';
+                
+                // Add click handler to open modal
+                img.style.cursor = 'pointer';
+                img.addEventListener('click', () => openImageModal(hit, isExcluded));
+                
+                img.onerror = function() {
+                    console.error('❌ Failed to load image:', this.src);
+                    this.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjE1MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjE1MCIgZmlsbD0iI2Y4ZjlmYSIvPjx0ZXh0IHg9IjEwMCIgeT0iNzUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxNCIgZmlsbD0iIzZjNzU3ZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPkltYWdlIG5vdCBmb3VuZDwvdGV4dD48L3N2Zz4=';
+                    this.alt = 'Image not found';
+                };
+
+                const details = document.createElement('div');
+                details.className = 'result-details';
+
+                let detailsHtml = '';
+                
+                // Show match percentages based on whether item is excluded
+                if (isExcluded) {
+                    // Show both positive and negative match percentages for excluded items
+                    detailsHtml += `<p class="match-score">Positive: ${hit.match_percent.toFixed(1)}% | Negative: ${negativeMatch.match_percent.toFixed(1)}%</p>`;
+                } else {
+                    // Show only positive match percentage for normal items
+                    detailsHtml += `<p class="match-score">Match: ${hit.match_percent.toFixed(1)}%</p>`;
+                }
+                
+                if (hit.sku) detailsHtml += `<p class="product-sku">SKU: ${hit.sku}</p>`;
+                if (hit.title && hit.title !== hit.sku) detailsHtml += `<p class="product-title">${hit.title}</p>`;
+                
+                details.innerHTML = detailsHtml;
+
+                resultItem.appendChild(img);
+                resultItem.appendChild(details);
+                resultsGrid.appendChild(resultItem);
+            });
+
+            // Update results count
+            const totalResults = positiveResults.length;
+            const activeResults = totalResults - excludedCount;
+            resultsCount.textContent = `${activeResults} active results, ${excludedCount} excluded (${totalResults} total)`;
+            
+            resultsSection.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Show error message
+        function showError(message) {
+            resultsGrid.innerHTML = `<div class="error-message">${message}</div>`;
+            resultsSection.style.display = 'block';
+        }
+
+        // Event listeners
+        parseButton.addEventListener('click', parseQuery);
+        unifiedSearchButton.addEventListener('click', performUnifiedSearch);
+
+        mainSearchInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                parseQuery();
+            }
+        });
+
+        // Modal functionality
+        function openImageModal(hit, isExcluded = false) {
+            const modal = document.getElementById('image-modal');
+            const modalInfo = document.getElementById('modal-info');
+            
+            // Store current hit data for button actions
+            currentModalHit = hit;
+            currentModalIsExcluded = isExcluded;
+            
+            // Fix image path
+          
+            
+            const imageUrl = `${API_BASE_URL}/${hit.image_path}`;
+            
+            // Create modal content
+            let modalContent = `
+                <img src="${imageUrl}" alt="${hit.title || hit.sku || 'Product image'}" class="modal-image" 
+                     onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjE1MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjE1MCIgZmlsbD0iI2Y4ZjlmYSIvPjx0ZXh0IHg9IjEwMCIgeT0iNzUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxNCIgZmlsbD0iIzZjNzU3ZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPkltYWdlIG5vdCBmb3VuZDwvdGV4dD48L3N2Zz4='; this.alt='Image not found';">
+                
+                <div style="text-align: center; margin-bottom: 1rem;">
+                    ${hit.title ? `<h4 style="margin: 0 0 0.5rem 0; color: #495057;">${hit.title}</h4>` : ''}
+                    ${hit.sku ? `<p style="margin: 0 0 0.5rem 0; color: #6c757d; font-weight: 500;">SKU: ${hit.sku}</p>` : ''}
+                    <p style="margin: 0; color: #28a745; font-weight: 600; font-size: 1.1rem;">
+                        Match: ${hit.match_percent.toFixed(1)}%
+                    </p>
+                    ${isExcluded ? `<p style="margin: 0.5rem 0 0 0; color: #dc3545; font-weight: 500;">⚠️ This item is excluded from results</p>` : ''}
+                </div>
+                
+                <div class="modal-buttons">
+                    <div class="modal-actions">
+                        <button id="fixed-search-button">Search Similar Images</button>
+                        <button id="copy-navigate-button">Apply Jewelry On Models</button>
+                        <button id="modal-close-button">Close</button>
+                    </div>
+                </div>
+            `;
+            
+            modalInfo.innerHTML = modalContent;
+            modal.style.display = 'block';
+            
+            // Re-attach event listeners to the new buttons
+            attachModalButtonListeners();
+        }
+        
+        // Download image function
+        function downloadImage(url, filename) {
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = filename;
+            link.target = '_blank';
+            link.style.display = 'none';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+        
+        // Copy to clipboard function
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                alert('Details copied to clipboard!');
+            }).catch(() => {
+                // Fallback for older browsers
+                const textArea = document.createElement('textarea');
+                textArea.value = text;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                alert('Details copied to clipboard!');
+            });
+        }
+        
+        // View in new tab function
+        function viewInNewTab(url) {
+            window.open(url, '_blank');
+        }
+
+        // Attach modal button listeners
+        function attachModalButtonListeners() {
+            const fixedSearchButton = document.getElementById('fixed-search-button');
+            const copyNavigateButton = document.getElementById('copy-navigate-button');
+            const modalCloseButton = document.getElementById('modal-close-button');
+
+            if (fixedSearchButton) {
+                fixedSearchButton.addEventListener('click', async () => {
+                    if (currentModalHit) {
+                        await searchSimilarImages(currentModalHit);
+                    } else {
+                        alert('No image selected for search. Please select an image first.');
+                    }
+                });
+            }
+
+            if (copyNavigateButton) {
+                copyNavigateButton.addEventListener('click', async () => {
+                    if (currentModalHit) {
+                        await copyAndNavigateToApplyJewelry(currentModalHit);
+                    } else {
+                        alert('No image available to copy. Please select an image first.');
+                    }
+                });
+            }
+
+            if (modalCloseButton) {
+                modalCloseButton.addEventListener('click', closeModal);
+            }
+        }
+
+        // Search similar images function
+        async function searchSimilarImages(clickedHit) {
+            let loadingModal = null;
+            try {
+                loadingModal = document.createElement('div');
+                loadingModal.className = 'modal show';
+                loadingModal.innerHTML = `<div class="modal-content"><div class="modal-header"><h3>Searching...</h3></div><div class="modal-body" style="text-align: center; padding: 2rem;"><div class="loading-spinner"></div><p>Finding similar images...</p></div></div>`;
+                document.body.appendChild(loadingModal);
+                document.body.style.overflow = 'hidden';
+
+                // Use full image path from API response
+                const imageName = clickedHit.image_path.split(/[\\/]/).pop();
+                const response = await fetch(`${API_BASE_URL}/${clickedHit.image_path}`,{headers: { 'Authorization': `Bearer ${localStorage.getItem('selectedClientToken')}` }});
+                if (!response.ok) throw new Error(`Failed to fetch image: ${response.status} ${response.statusText}`);
+                const imageBlob = await response.blob();
+                
+                const formData = new FormData();
+                formData.append('file', imageBlob, imageName);
+                const apiUrl = `${API_BASE_URL}/search/image?top_k=22&min_percent=70`;
+                const searchResponse = await fetch(apiUrl, { method: 'POST', body: formData, headers: { 'Authorization': `Bearer ${localStorage.getItem('selectedClientToken')}` } });
+                if (!searchResponse.ok) throw new Error(`Search failed: ${searchResponse.statusText}`);
+                const searchResults = await searchResponse.json();
+
+                if (loadingModal && loadingModal.parentNode) {
+                    document.body.removeChild(loadingModal);
+                }
+                document.body.style.overflow = 'auto';
+
+                // Close current modal
+                closeModal();
+
+                // Display search results in a new modal
+                displaySearchResults(searchResults, clickedHit);
+
+            } catch (error) {
+                console.error('Search error:', error);
+                if (loadingModal && loadingModal.parentNode) {
+                    document.body.removeChild(loadingModal);
+                }
+                document.body.style.overflow = 'auto';
+                alert('Error searching for similar images: ' + error.message);
+            }
+        }
+
+        // Copy and navigate to apply jewelry function
+        async function copyAndNavigateToApplyJewelry(hit) {
+            try {
+                const imageName = hit.image_path;
+                const currentImagePath = imageName;
+                const imageInfo = {
+                    path: currentImagePath,
+                    name: imageName,
+                    title: hit.title || hit.sku || 'Jewelry Item',
+                    sku: hit.sku || '',
+                    type: 'search-result'
+                };
+
+                // Copy image path to clipboard
+                await navigator.clipboard.writeText(currentImagePath);
+                
+                // Store the image path in sessionStorage for backup
+                sessionStorage.setItem('selectedImagePath', currentImagePath);
+                sessionStorage.setItem('selectedImageInfo', JSON.stringify(imageInfo));
+                
+                // Create URL with parameters
+                const urlParams = new URLSearchParams({
+                    imagePath: encodeURIComponent(currentImagePath),
+                    imageName: encodeURIComponent(imageInfo.name),
+                    imageTitle: encodeURIComponent(imageInfo.title),
+                    imageSku: encodeURIComponent(imageInfo.sku),
+                    imageType: encodeURIComponent(imageInfo.type)
+                });
+                
+                const applyJewelryUrl = `apply-jewelry.html?${urlParams.toString()}`;
+                
+                // Open apply-jewelry.html with URL parameters in a new window
+                window.open(applyJewelryUrl, '_blank');
+                
+                // Show success notification
+                showNotification('Image path copied! Opening Apply Jewelry page with image data...', 'success');
+            } catch (error) {
+                console.error('Error copying to clipboard:', error);
+                // Fallback: just open the page with URL parameters
+                const imageName = hit.image_path.split(/[\\/]/).pop();
+                const currentImagePath = `imageName`;
+                const imageInfo = {
+                    path: currentImagePath,
+                    name: imageName,
+                    title: hit.title || hit.sku || 'Jewelry Item',
+                    sku: hit.sku || '',
+                    type: 'search-result'
+                };
+                
+                const urlParams = new URLSearchParams({
+                    imagePath: encodeURIComponent(currentImagePath),
+                    imageName: encodeURIComponent(imageInfo.name),
+                    imageTitle: encodeURIComponent(imageInfo.title),
+                    imageSku: encodeURIComponent(imageInfo.sku),
+                    imageType: encodeURIComponent(imageInfo.type)
+                });
+                
+                const applyJewelryUrl = `apply-jewelry.html?${urlParams.toString()}`;
+                window.open(applyJewelryUrl, '_blank');
+                showNotification('Opening Apply Jewelry page with image data...', 'info');
+            }
+        }
+
+        // Display search results function
+        function displaySearchResults(searchResults, originalHit) {
+            const searchResultsModal = document.createElement('div');
+            searchResultsModal.className = 'modal show';
+            searchResultsModal.innerHTML = `
+                <div class="modal-content search-results-modal-content">
+                    <div class="modal-header">
+                        <h3>Similar Images for: ${originalHit.title || originalHit.sku || 'Selected Item'}</h3>
+                        <button class="close">&times;</button>
+                    </div>
+                    <div class="modal-body123">
+                        <div class="search-result-grid">
+                            ${searchResults.map((result, index) => `
+                                <div class="search-result-grid-item" data-index="${index}">
+                                    <img src="${API_BASE_URL}/${result.image_path}" 
+                                         alt="${result.title || result.sku || 'Similar item'}"
+                                         onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjE1MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjE1MCIgZmlsbD0iI2Y4ZjlmYSIvPjx0ZXh0IHg9IjEwMCIgeT0iNzUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxNCIgZmlsbD0iIzZjNzU3ZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPkltYWdlIG5vdCBmb3VuZDwvdGV4dD48L3N2Zz4=';">
+                                    <div class="search-result-info">
+                                        <p class="search-result-title">${result.title || result.sku || 'Item'}</p>
+                                        <p class="search-result-match">${result.match_percent.toFixed(1)}% match</p>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="close-btn">Close</button>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(searchResultsModal);
+            document.body.style.overflow = 'hidden';
+
+            // Add click handlers for search results
+            searchResultsModal.querySelectorAll('.search-result-grid-item').forEach((item, index) => {
+                item.addEventListener('click', async () => await searchSimilarImages(searchResults[index]));
+            });
+
+            const closeFunc = () => { 
+                searchResultsModal.remove(); 
+                document.body.style.overflow = 'auto'; 
+            };
+            searchResultsModal.querySelector('.close').addEventListener('click', closeFunc);
+            searchResultsModal.querySelector('.close-btn').addEventListener('click', closeFunc);
+            searchResultsModal.addEventListener('click', (e) => { 
+                if (e.target === searchResultsModal) closeFunc(); 
+            });
+        }
+
+        // Show notification function
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `notification notification-${type}`;
+            notification.textContent = message;
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 1rem 1.5rem;
+                border-radius: 6px;
+                color: white;
+                font-weight: 500;
+                z-index: 10000;
+                max-width: 300px;
+                word-wrap: break-word;
+                background: ${type === 'success' ? '#28a745' : type === 'error' ? '#dc3545' : '#007bff'};
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+                animation: slideIn 0.3s ease;
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 300);
+            }, 3000);
+        }
+        
+        // Close modal function
+        function closeModal() {
+            const modal = document.getElementById('image-modal');
+            modal.style.display = 'none';
+        }
+        
+        // Global variables for modal state
+        let currentModalHit = null;
+        let currentModalIsExcluded = false;
+
+        // Modal event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            const modal = document.getElementById('image-modal');
+            const closeBtn = document.getElementById('modal-close-btn');
+            const fixedSearchButton = document.getElementById('fixed-search-button');
+            const copyNavigateButton = document.getElementById('copy-navigate-button');
+            const modalCloseButton = document.getElementById('modal-close-button');
+            
+            // Close modal when clicking the X button
+            closeBtn.addEventListener('click', closeModal);
+            
+            // Close modal when clicking outside of it
+            modal.addEventListener('click', function(event) {
+                if (event.target === modal) {
+                    closeModal();
+                }
+            });
+            
+            // Close modal when pressing Escape key
+            document.addEventListener('keydown', function(event) {
+                if (event.key === 'Escape' && modal.style.display === 'block') {
+                    closeModal();
+                }
+            });
+
+            // Fixed search button - Search Similar Images
+            if (fixedSearchButton) {
+                fixedSearchButton.addEventListener('click', async () => {
+                    if (currentModalHit) {
+                        await searchSimilarImages(currentModalHit);
+                    } else {
+                        alert('No image selected for search. Please select an image first.');
+                    }
+                });
+            }
+
+            // Copy navigate button - Apply Jewelry On Models
+            if (copyNavigateButton) {
+                copyNavigateButton.addEventListener('click', async () => {
+                    if (currentModalHit) {
+                        await copyAndNavigateToApplyJewelry(currentModalHit);
+                    } else {
+                        alert('No image available to copy. Please select an image first.');
+                    }
+                });
+            }
+
+            // Modal close button
+            if (modalCloseButton) {
+                modalCloseButton.addEventListener('click', closeModal);
+            }
+        });
+
+        // Initialize
+        initSliders();
+        initSettings();
+
+        const selectedToken = localStorage.getItem('selectedClientToken') || 'token_client1_secret_key_12345';
+
+// Define createEl globally so it can be used throughout the page
+function createEl(tag, attrs, children) {
+    var el = document.createElement(tag);
+    if (attrs) {
+        Object.keys(attrs).forEach(function (k) {
+            if (k === 'style') {
+                Object.assign(el.style, attrs[k]);
+            } else if (k === 'class') {
+                el.className = attrs[k];
+            } else {
+                el.setAttribute(k, attrs[k]);
+            }
+        });
+    }
+    if (children && children.length) {
+        children.forEach(function (c) { if (c) el.appendChild(c); });
+    }
+    return el;
+}
+
+(function () {
+    if (typeof document === 'undefined') return;
+    if (window.__globalSettingsInjected) return; // prevent double-injection
+    window.__globalSettingsInjected = true;
+
+    function showToast(message) {
+        try {
+            var n = createEl('div', {
+                style: {
+                    position: 'fixed', top: '20px', right: '20px',
+                    padding: '10px 14px', borderRadius: '8px', color: '#fff',
+                    background: '#007bff', zIndex: 10000, boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
+                    transform: 'translateX(100%)', transition: 'transform 0.3s ease'
+                }
+            });
+            n.textContent = message;
+            document.body.appendChild(n);
+            setTimeout(function () { n.style.transform = 'translateX(0)'; }, 50);
+            setTimeout(function () {
+                n.style.transform = 'translateX(100%)';
+                setTimeout(function () { if (n.parentNode) n.parentNode.removeChild(n); }, 300);
+            }, 2500);
+        } catch (_) {}
+    }
+
+    function injectGlobalSettings() {
+        if (!document.body) return;
+        if (document.getElementById('global-settings-container')) return;
+
+        // Persisted selection
+        var savedKey = localStorage.getItem('selectedClientToken') || 'token_client1_secret_key_12345';
+        var savedLabel = localStorage.getItem('selectedClientLabel') || 'Folder 1';
+        window.CLIENT_TOKEN = savedKey;
+        window.CLIENT_TOKEN_LABEL = savedLabel;
+
+        // Ensure a global fetch interceptor is registered once
+        if (!window.__authHeaderInterceptorInstalled) {
+            (function () {
+                const originalFetch = window.fetch;
+                window.fetch = function (input, init) {
+                    init = init || {};
+                    const headers = new Headers(init.headers || {});
+                    const token = (window.CLIENT_TOKEN || localStorage.getItem('selectedClientToken') || 'token_client1_secret_key_12345');
+                    if (token && !headers.has('Authorization')) {
+                        headers.set('Authorization', 'Bearer ' + token);
+                    }
+                    init.headers = headers;
+                    return originalFetch(input, init);
+                };
+                // Optional: axios support if present
+                if (window.axios && window.axios.interceptors && window.axios.interceptors.request) {
+                    window.axios.interceptors.request.use(function (config) {
+                        const token = (window.CLIENT_TOKEN || localStorage.getItem('selectedClientToken') || 'token_client1_secret_key_12345');
+                        config.headers = config.headers || {};
+                        if (token && !config.headers.Authorization) {
+                            config.headers.Authorization = 'Bearer ' + token;
+                        }
+                        return config;
+                    });
+                }
+                window.__authHeaderInterceptorInstalled = true;
+            })();
+        }
+
+        var container = createEl('div', {
+            id: 'global-settings-container',
+            style: {
+                position: 'fixed', top: '16px', right: '16px', zIndex: 9999
+            }
+        });
+
+        var btn = createEl('button', {
+            id: 'global-settings-btn',
+            title: 'Settings',
+            style: {
+                background: '#f8f9fa', border: '1px solid #dee2e6', borderRadius: '8px', padding: '10px',
+                cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                width: '42px', height: '42px', boxShadow: '0 2px 8px rgba(0,0,0,0.06)'
+            }
+        });
+        btn.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#495057" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1 1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>';
+
+        var dropdown = createEl('div', {
+            id: 'global-settings-dropdown',
+            style: {
+                display: 'none', position: 'absolute', top: '52px', right: 0, background: '#fff',
+                border: '1px solid #dee2e6', borderRadius: '8px', boxShadow: '0 6px 16px rgba(0,0,0,0.12)',
+                minWidth: '220px'
+            }
+        });
+
+        var header = createEl('div', { style: { padding: '12px', borderBottom: '1px solid #e9ecef' } }, [
+            (function(){ var h = createEl('div', { style: { fontWeight: '600', color: '#495057', fontSize: '14px' } }); h.textContent = 'Select Folder'; return h; })(),
+            (function(){ var p = createEl('div', { style: { color: '#6c757d', fontSize: '12px', marginTop: '2px' } }); p.textContent = 'Token will be saved for all pages'; return p; })()
+        ]);
+
+        function makeOption(id, label, token) {
+            var row = createEl('label', { for: id, style: { display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 12px', cursor: 'pointer' } });
+            var radio = createEl('input', { type: 'radio', name: 'global-folder', id: id, value: token, style: { margin: 0 } });
+            if (token === savedKey) radio.checked = true;
+            var info = createEl('div', null, []);
+            var name = createEl('div', { style: { fontWeight: '500', color: '#343a40', fontSize: '14px' } });
+            name.textContent = label;
+            var sub = createEl('div', { style: { color: '#6c757d', fontSize: '12px' } });
+            sub.textContent = token;
+            info.appendChild(name);
+            info.appendChild(sub);
+            row.appendChild(radio);
+            row.appendChild(info);
+
+            radio.addEventListener('change', function (e) {
+                if (!e.target.checked) return;
+                localStorage.setItem('selectedClientToken', token);
+                localStorage.setItem('selectedClientLabel', label);
+                window.CLIENT_TOKEN = token;
+                window.CLIENT_TOKEN_LABEL = label;
+                showToast('Folder selected: ' + label);
+                setTimeout(function(){ dropdown.style.display = 'none'; }, 150);
+            });
+            return row;
+        }
+
+        var list = createEl('div', { style: { padding: '4px 0' } }, [
+            makeOption('global-folder-1', 'Folder 1', 'token_client1_secret_key_12345'),
+            makeOption('global-folder-2', 'Folder 2', 'token_client2_secret_key_67890')
+        ]);
+
+        dropdown.appendChild(header);
+        dropdown.appendChild(list);
+
+        btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            dropdown.style.display = dropdown.style.display === 'none' ? 'block' : 'none';
+        });
+        document.addEventListener('click', function (e) {
+            if (!container.contains(e.target)) dropdown.style.display = 'none';
+        });
+
+        container.appendChild(btn);
+        container.appendChild(dropdown);
+        document.body.appendChild(container);
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', injectGlobalSettings);
+    } else {
+        injectGlobalSettings();
+    }
+})();
+
+var header = createEl('div', { style: { padding: '12px', borderBottom: '1px solid #e9ecef' } }, [
+    (function(){ var h = createEl('div', { style: { fontWeight: '600', color: '#495057', fontSize: '14px' } }); h.textContent = 'Select Folder'; return h; })(),
+    (function(){ var p = createEl('div', { style: { color: '#6c757d', fontSize: '12px', marginTop: '2px' } }); p.textContent = 'Token will be saved for all pages'; return p; })()
+]);
+
+function makeOption(id, label, token) {
+    var row = createEl('label', { for: id, style: { display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 12px', cursor: 'pointer' } });
+    var radio = createEl('input', { type: 'radio', name: 'global-folder', id: id, value: token, style: { margin: 0 } });
+    if (token === savedKey) radio.checked = true;
+    var info = createEl('div', null, []);
+    var name = createEl('div', { style: { fontWeight: '500', color: '#343a40', fontSize: '14px' } });
+    name.textContent = label;
+    var sub = createEl('div', { style: { color: '#6c757d', fontSize: '12px' } });
+    sub.textContent = token;
+    info.appendChild(name);
+    info.appendChild(sub);
+    row.appendChild(radio);
+    row.appendChild(info);
+
+    radio.addEventListener('change', function (e) {
+        if (!e.target.checked) return;
+        localStorage.setItem('selectedClientToken', token);
+        localStorage.setItem('selectedClientLabel', label);
+        window.CLIENT_TOKEN = token;
+        window.CLIENT_TOKEN_LABEL = label;
+        showToast('Folder selected: ' + label);
+        setTimeout(function(){ dropdown.style.display = 'none'; }, 150);
+    });
+    return row;
+}
+
+var list = createEl('div', { style: { padding: '4px 0' } }, [
+    makeOption('global-folder-1', 'Folder 1', 'token_client1_secret_key_12345'),
+    makeOption('global-folder-2', 'Folder 2', 'token_client2_secret_key_67890')
+]);
+    </script>
+
+    <!-- MODALS -->
+    <div id="image-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" id="modal-close-btn">&times;</span>
+            <h3>Product Details</h3>
+            <div id="modal-info">
+                <!-- Modal content will be populated here -->
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apply Jewelry to Image</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Apply Jewelry specific styles */
+        
+        
+        .jewelry-selection-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+        
+        .jewelry-category {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e9ecef;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .jewelry-category:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+        }
+        
+        .jewelry-category h4 {
+            margin: 0 0 1rem 0;
+            color: #495057;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+        
+        .jewelry-preview {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+        
+        .jewelry-preview:hover {
+            border-color: #007bff;
+            transform: scale(1.05);
+        }
+
+/* Search Mode Tabs */
+.search-tabs {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 2rem;
+    border-bottom: 1px solid #e9ecef;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.tab-button {
+    background: none;
+    border: none;
+    padding: 1rem 1.5rem;
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+    color: #6c757d;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s ease;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    white-space: nowrap;
+    border-radius: 6px 6px 0 0;
+}
+
+.tab-button.active {
+    color: #007bff;
+    border-bottom-color: #007bff;
+}
+
+.tab-button:hover {
+    color: #007bff;
+}
+
+/* Two-Panel Layout */
+.main-content {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    align-items: start;
+}
+
+.search-panel {
+    background: #ffffff;
+    padding: 2rem;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    border: 1px solid #e9ecef;
+}
+
+h3 {
+    font-size: 1.25rem;
+    color: #495057;
+    margin-top: 0;
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid #dee2e6;
+    padding-bottom: 0.75rem;
+}
+
+/* Drop Zone */
+.drop-zone {
+    border: 2px dashed #ced4da;
+    border-radius: 8px;
+    padding: 2rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    min-height: 240px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    box-sizing: border-box;
+    position: relative;
+    user-select: none;
+}
+
+.drop-zone:hover {
+    background-color: #f8f9fa;
+    border-color: #007bff;
+}
+
+/* Drop Zone Content Centering */
+.drop-zone-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    min-height: 150px;
+}
+
+/* Plus Icon Styles */
+.plus-icon {
+    width: 48px;
+    height: 48px;
+    border: 2px dashed #6c757d;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-bottom: 0.5rem;
+}
+
+.plus-icon:hover {
+    border-color: #007bff !important;
+    background-color: #f8f9ff !important;
+    transform: scale(1.05);
+}
+
+.plus-icon:hover svg {
+    stroke: #007bff !important;
+}
+
+.plus-icon:active {
+    transform: scale(0.95);
+}
+
+
+/* Enhanced prompt button styling */
+.prompt-suggestion-btn {
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.prompt-suggestion-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 123, 255, 0.2);
+}
+
+.prompt-suggestion-btn:active {
+    transform: translateY(0);
+}
+
+/* Prompt text box styling */
+.prompt-text-box {
+    background: #f8f9fa;
+    border: 1px solid #e9ecef;
+    border-radius: 8px;
+    padding: 1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.prompt-text-box:hover {
+    background: #e9ecef;
+    border-color: #007bff;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,123,255,0.15);
+}
+
+.prompt-box-header {
+    margin-bottom: 0.5rem;
+    color: #495057;
+    font-size: 1rem;
+    font-weight: bold;
+}
+
+.prompt-label {
+    font-size: 0.9rem;
+    color: #6c757d;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+}
+
+.prompt-text {
+    color: #495057;
+    line-height: 1.5;
+    font-size: 0.9rem;
+}
+
+/* AI Generation Dialog Styles */
+.ai-generation-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem 2rem;
+    text-align: center;
+}
+
+.loading-spinner {
+    width: 50px;
+    height: 50px;
+    border: 4px solid #f3f3f3;
+    border-top: 4px solid #007bff;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin-bottom: 1.5rem;
+}
+
+@keyframes spin {
+    0% {
+        transform: rotate(0deg);
+    }
+
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+.ai-generation-loading p {
+    margin: 0.5rem 0;
+    color: #495057;
+    font-size: 1.1rem;
+}
+
+.loading-subtitle {
+    color: #6c757d !important;
+    font-size: 0.9rem !important;
+}
+
+.generated-image-container {
+    margin-bottom: 2rem;
+    text-align: center;
+}
+
+.generated-image {
+    max-width: 100%;
+    max-height: 60vh;
+    border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+}
+
+.download-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: #28a745;
+    color: white;
+    border: none;
+    padding: 0.75rem 1.5rem;
+    border-radius: 6px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    text-decoration: none;
+}
+
+.download-btn:hover {
+    background: #218838;
+}
+
+.download-btn svg {
+    flex-shrink: 0;
+}
+
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .search-tabs {
+        flex-wrap: wrap;
+    }
+    .tab-button {
+        padding: 0.75rem 1rem;
+        font-size: 0.9rem;
+    }
+
+    .prompt-suggestions-layout {
+        grid-template-columns: 1fr !important;
+        gap: 1rem !important;
+    }
+
+    .dual-upload-container {
+        grid-template-columns: 1fr !important;
+    }
+
+    .main-content {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* MODAL STYLES (for AI generation result) */
+#ai-generation-modal {
+    display: none; 
+    position: fixed; 
+    top: 0; 
+    left: 0; 
+    width: 100%; 
+    height: 100%; 
+    background: rgba(0,0,0,0.6); 
+    z-index: 2000; 
+    justify-content: center; 
+    align-items: center;
+}
+#ai-generation-modal .modal-content {
+    background: white; 
+    border-radius: 12px; 
+    padding: 2rem; 
+    width: 90%; 
+    max-width: 800px; 
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+}
+#ai-generation-modal .modal-header {
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center; 
+    margin-bottom: 1.5rem; 
+    border-bottom: 2px solid #e9ecef; 
+    padding-bottom: 1rem;
+}
+#ai-generation-modal .modal-header h3 {
+    margin: 0;
+    border: none;
+    padding: 0;
+    color: #495057;
+}
+#ai-generation-modal #ai-generation-close-btn {
+    background: #dc3545; 
+    color: white; border: none; 
+    border-radius: 6px; 
+    padding: 0.5rem 1rem; 
+    cursor: pointer; 
+    font-size: 0.9rem;
+}
+#ai-generation-modal #ai-generation-content {
+    max-height: 70vh; 
+    overflow-y: auto;
+}
+
+/* Settings Dropdown Styles */
+#settings-btn:hover {
+    background: #e9ecef;
+    transform: scale(1.05);
+}
+
+#settings-dropdown label:hover {
+    background-color: #f8f9fa;
+}
+
+#settings-dropdown input[type="radio"]:checked + div {
+    color: #007bff;
+}
+
+#settings-dropdown input[type="radio"]:checked + div > div:first-child {
+    font-weight: 600;
+}
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div style="display: flex; justify-content: center; align-items: center; margin-bottom: 1rem;">
+            <div>
+                <h1 style="margin: 0;">Apply Jewelry</h1>
+                <p class="subtitle" style="margin: 0.5rem 0;">Upload a person's image and a jewelry image to see the jewelry applied.</p>
+            </div>
+        </div>
+
+        <div class="search-tabs">
+            <a class="tab-button" href="index.html#image">🖼️ Image Search</a>
+            <a class="tab-button" href="index.html#text">🔍 Text Search</a>
+            <a class="tab-button" href="index.html#hybrid">🧬 Hybrid Search</a>
+            <a class="tab-button" href="keyword.html">🔑 Keyword Search</a>
+            <a class="tab-button" href="ai-jewelry.html">🔍 AI Jewelry Design</a>
+            <a class="tab-button active" href="apply-jewelry.html">📋 Apply Jewelry</a>
+            <a class="tab-button" href="jewelryStudio.html">💎 Jewelry Studio</a>
+            <a class="tab-button" href="history.html">📚 History</a>
+            <a class="tab-button" href="positive-negative.html">➕➖ Positive Negative</a>
+        </div>
+
+        <!-- Image Gallery Section -->
+        <div class="image-gallery-section" style="margin-bottom: 3rem;">
+            <h3 style="color: #495057; margin-bottom: 1.5rem; text-align: center;">Select Jewelry From Our Collection</h3>
+            
+            <!-- Ring Model Images -->
+            <div class="gallery-category" style="margin-bottom: 2rem;">
+                <h4 style="color: #6c757d; margin-bottom: 1rem; border-bottom: 2px solid #e9ecef; padding-bottom: 0.5rem;">💍 Rings</h4>
+                <div class="gallery-grid" style="display: flex; overflow-x: auto; gap: 1rem; padding-bottom: 1rem;">
+                    <img src="images/RingModel/1.jpg" alt="Ring 1" style="width: 150px; height: 150px; object-fit: cover; cursor: pointer; border-radius: 8px;" onclick="selectImageFromGallery(this.src, 'Ring 1')">
+                    <img src="images/RingModel/2.jpg" alt="Ring 2" style="width: 150px; height: 150px; object-fit: cover; cursor: pointer; border-radius: 8px;" onclick="selectImageFromGallery(this.src, 'Ring 2')">
+                    <img src="images/RingModel/3.jpg" alt="Ring 3" style="width: 150px; height: 150px; object-fit: cover; cursor: pointer; border-radius: 8px;" onclick="selectImageFromGallery(this.src, 'Ring 3')">
+                    <img src="images/RingModel/4.jpg" alt="Ring 4" style="width: 150px; height: 150px; object-fit: cover; cursor: pointer; border-radius: 8px;" onclick="selectImageFromGallery(this.src, 'Ring 4')">
+                    <img src="images/RingModel/5.jpg" alt="Ring 5" style="width: 150px; height: 150px; object-fit: cover; cursor: pointer; border-radius: 8px;" onclick="selectImageFromGallery(this.src, 'Ring 5')">
+                    <img src="images/RingModel/6.jpg" alt="Ring 6" style="width: 150px; height: 150px; object-fit: cover; cursor: pointer; border-radius: 8px;" onclick="selectImageFromGallery(this.src, 'Ring 6')">
+                </div>
+            </div>
+
+            <!-- Necklace Model Images -->
+            <div class="gallery-category" style="margin-bottom: 2rem;">
+                <h4 style="color: #6c757d; margin-bottom: 1rem; border-bottom: 2px solid #e9ecef; padding-bottom: 0.5rem;">📿 Necklaces</h4>
+                <div class="gallery-grid" style="display: flex; overflow-x: auto; gap: 1rem; padding-bottom: 1rem;">
+                    <img src="images/NecklaceModel/1.jpg" alt="Necklace 1" style="width: 150px; height: 150px; object-fit: cover; cursor: pointer; border-radius: 8px;" onclick="selectImageFromGallery(this.src, 'Necklace 1')">
+                    <img src="images/NecklaceModel/2.jpg" alt="Necklace 2" style="width: 150px; height: 150px; object-fit: cover; cursor: pointer; border-radius: 8px;" onclick="selectImageFromGallery(this.src, 'Necklace 2')">
+                    <img src="images/NecklaceModel/3.jpg" alt="Necklace 3" style="width: 150px; height: 150px; object-fit: cover; cursor: pointer; border-radius: 8px;" onclick="selectImageFromGallery(this.src, 'Necklace 3')">
+                    <img src="images/NecklaceModel/4.jpg" alt="Necklace 4" style="width: 150px; height: 150px; object-fit: cover; cursor: pointer; border-radius: 8px;" onclick="selectImageFromGallery(this.src, 'Necklace 4')">
+                    <img src="images/NecklaceModel/5.jpg" alt="Necklace 5" style="width: 150px; height: 150px; object-fit: cover; cursor: pointer; border-radius: 8px;" onclick="selectImageFromGallery(this.src, 'Necklace 5')">
+                    <img src="images/NecklaceModel/6.jpg" alt="Necklace 6" style="width: 150px; height: 150px; object-fit: cover; cursor: pointer; border-radius: 8px;" onclick="selectImageFromGallery(this.src, 'Necklace 6')">
+                </div>
+            </div>
+             <!-- Earrings Images -->
+            <div class="gallery-category" style="margin-bottom: 2rem;">
+                <h4 style="color: #6c757d; margin-bottom: 1rem; border-bottom: 2px solid #e9ecef; padding-bottom: 0.5rem;">💎 Earrings</h4>
+                <div class="gallery-grid" style="display: flex; overflow-x: auto; gap: 1rem; padding-bottom: 1rem;">
+                    <img src="images/EarringsModel/1.jpg" alt="Earring 1" style="width: 150px; height: 150px; object-fit: cover; cursor: pointer; border-radius: 8px;" onclick="selectImageFromGallery(this.src, 'Earring 1')">
+                    <img src="images/EarringsModel/2.jpg" alt="Earring 2" style="width: 150px; height: 150px; object-fit: cover; cursor: pointer; border-radius: 8px;" onclick="selectImageFromGallery(this.src, 'Earring 2')">
+                    <img src="images/EarringsModel/3.jpg" alt="Earring 3" style="width: 150px; height: 150px; object-fit: cover; cursor: pointer; border-radius: 8px;" onclick="selectImageFromGallery(this.src, 'Earring 3')">
+                    <img src="images/EarringsModel/4.jpg" alt="Earring 4" style="width: 150px; height: 150px; object-fit: cover; cursor: pointer; border-radius: 8px;" onclick="selectImageFromGallery(this.src, 'Earring 4')">
+                    <img src="images/EarringsModel/5.jpg" alt="Earring 5" style="width: 150px; height: 150px; object-fit: cover; cursor: pointer; border-radius: 8px;" onclick="selectImageFromGallery(this.src, 'Earring 5')">
+                    <img src="images/EarringsModel/6.jpg" alt="Earring 6" style="width: 150px; height: 150px; object-fit: cover; cursor: pointer; border-radius: 8px;" onclick="selectImageFromGallery(this.src, 'Earring 6')">
+                </div>
+            </div>
+
+            <!-- Bangles Images -->
+            <div class="gallery-category" style="margin-bottom: 2rem;">
+                <h4 style="color: #6c757d; margin-bottom: 1rem; border-bottom: 2px solid #e9ecef; padding-bottom: 0.5rem;">💫 Bangles</h4>
+                <div class="gallery-grid" style="display: flex; overflow-x: auto; gap: 1rem; padding-bottom: 1rem;">
+                    <img src="images/bangles/1.jpg" alt="Bangle 1" style="width: 150px; height: 150px; object-fit: cover; cursor: pointer; border-radius: 8px;" onclick="selectImageFromGallery(this.src, 'Bangle 1')">
+                    <img src="images/bangles/2.jpg" alt="Bangle 2" style="width: 150px; height: 150px; object-fit: cover; cursor: pointer; border-radius: 8px;" onclick="selectImageFromGallery(this.src, 'Bangle 2')">
+                </div>
+            </div>
+
+            <!-- Pendants Images -->
+            <div class="gallery-category" style="margin-bottom: 2rem;">
+                <h4 style="color: #6c757d; margin-bottom: 1rem; border-bottom: 2px solid #e9ecef; padding-bottom: 0.5rem;">🔮 Pendants</h4>
+                <div class="gallery-grid" style="display: flex; overflow-x: auto; gap: 1rem; padding-bottom: 1rem;">
+                    <img src="images/pendant/1.jpg" alt="Pendant 1" style="width: 150px; height: 150px; object-fit: cover; cursor: pointer; border-radius: 8px;" onclick="selectImageFromGallery(this.src, 'Pendant 1')">
+                    <img src="images/pendant/2.jpg" alt="Pendant 2" style="width: 150px; height: 150px; object-fit: cover; cursor: pointer; border-radius: 8px;" onclick="selectImageFromGallery(this.src, 'Pendant 2')">
+                    <img src="images/pendant/3.jpg" alt="Pendant 3" style="width: 150px; height: 150px; object-fit: cover; cursor: pointer; border-radius: 8px;" onclick="selectImageFromGallery(this.src, 'Pendant 3')">
+                    <img src="images/pendant/4.jpg" alt="Pendant 4" style="width: 150px; height: 150px; object-fit: cover; cursor: pointer; border-radius: 8px;" onclick="selectImageFromGallery(this.src, 'Pendant 4')">
+                </div>
+            </div>
+
+            <!-- Bridal Collection Images -->
+            <div class="gallery-category" style="margin-bottom: 2rem;">
+                <h4 style="color: #6c757d; margin-bottom: 1rem; border-bottom: 2px solid #e9ecef; padding-bottom: 0.5rem;">👰 Bridal Collection</h4>
+                <div class="gallery-grid" style="display: flex; overflow-x: auto; gap: 1rem; padding-bottom: 1rem;">
+                    <img src="images/BridalModel/1.jpg" alt="Bridal 1" style="width: 150px; height: 150px; object-fit: cover; cursor: pointer; border-radius: 8px;" onclick="selectImageFromGallery(this.src, 'Bridal 1')">
+                    <img src="images/BridalModel/2.jpg" alt="Bridal 2" style="width: 150px; height: 150px; object-fit: cover; cursor: pointer; border-radius: 8px;" onclick="selectImageFromGallery(this.src, 'Bridal 2')">
+                    <img src="images/BridalModel/3.jpg" alt="Bridal 3" style="width: 150px; height: 150px; object-fit: cover; cursor: pointer; border-radius: 8px;" onclick="selectImageFromGallery(this.src, 'Bridal 3')">
+                    <img src="images/BridalModel/4.jpg" alt="Bridal 4" style="width: 150px; height: 150px; object-fit: cover; cursor: pointer; border-radius: 8px;" onclick="selectImageFromGallery(this.src, 'Bridal 4')">
+                    <img src="images/BridalModel/5.jpg" alt="Bridal 5" style="width: 150px; height: 150px; object-fit: cover; cursor: pointer; border-radius: 8px;" onclick="selectImageFromGallery(this.src, 'Bridal 5')">
+                    <img src="images/BridalModel/6.jpg" alt="Bridal 6" style="width: 150px; height: 150px; object-fit: cover; cursor: pointer; border-radius: 8px;" onclick="selectImageFromGallery(this.src, 'Bridal 6')">
+                </div>
+            </div>
+
+            <!-- Common Collection Images -->
+            <div class="gallery-category" style="margin-bottom: 2rem;">
+                <h4 style="color: #6c757d; margin-bottom: 1rem; border-bottom: 2px solid #e9ecef; padding-bottom: 0.5rem;">✨ Common Collection</h4>
+                <div class="gallery-grid" style="display: flex; overflow-x: auto; gap: 1rem; padding-bottom: 1rem;">
+                    <img src="images/CommanModel/1.jpg" alt="Common 1" style="width: 150px; height: 150px; object-fit: cover; cursor: pointer; border-radius: 8px;" onclick="selectImageFromGallery(this.src, 'Common 1')">
+                    <img src="images/CommanModel/2.jpg" alt="Common 2" style="width: 150px; height: 150px; object-fit: cover; cursor: pointer; border-radius: 8px;" onclick="selectImageFromGallery(this.src, 'Common 2')">
+                    <img src="images/CommanModel/3.jpg" alt="Common 3" style="width: 150px; height: 150px; object-fit: cover; cursor: pointer; border-radius: 8px;" onclick="selectImageFromGallery(this.src, 'Common 3')">
+                    <img src="images/CommanModel/4.jpg" alt="Common 4" style="width: 150px; height: 150px; object-fit: cover; cursor: pointer; border-radius: 8px;" onclick="selectImageFromGallery(this.src, 'Common 4')">
+                </div>
+            </div>
+
+        </div>
+
+        <div class="main-content" style="align-items:right;">
+            <div class="search-panel" style="position: relative;">
+                <!-- Settings Button in Search Panel -->
+                <div class="settings-container" style="position: absolute; top: 1rem; right: 1rem; z-index: 100;">
+                    <button id="settings-btn" style="background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 8px; padding: 0.75rem; cursor: pointer; transition: all 0.3s ease; display: flex; align-items: center; justify-content: center; top: 1rem; right: 1rem;">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#495057" stroke-width="2">
+                            <circle cx="12" cy="12" r="3"></circle>
+                            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1 1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                        </svg>
+                    </button>
+                    <div id="settings-dropdown" style="display: none; position: absolute; top: 100%; right: 0; background: white; border: 1px solid #dee2e6; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); z-index: 1000; min-width: 200px; margin-top: 0.5rem;">
+                        <div style="padding: 1rem; border-bottom: 1px solid #e9ecef;">
+                            <h4 style="margin: 0 0 0.5rem 0; color: #495057; font-size: 1rem;">API Endpoint</h4>
+                            <p style="margin: 0; color: #6c757d; font-size: 0.85rem;">Select the AI model to use</p>
+                        </div>
+                        <div style="padding: 0.5rem;">
+                            <label style="display: flex; align-items: center; padding: 0.75rem; cursor: pointer; border-radius: 4px; transition: background-color 0.2s ease;">
+                                <input type="radio" name="api-endpoint" value="nanobanana-v3/new" checked style="margin-right: 0.75rem;">
+                                <div>
+                                    <div style="font-weight: 500; color:rgb(63, 63, 63);">NanoBanana </div>
+                                    <div style="font-size: 0.8rem; color: #6c757d;">Standard AI model</div>
+                                </div>
+                            </label>
+                            <label style="display: flex; align-items: center; padding: 0.75rem; cursor: pointer; border-radius: 4px; transition: background-color 0.2s ease;">
+                                <input type="radio" name="api-endpoint" value="replicate_seedream_v3/new" style="margin-right: 0.75rem;">
+                                <div>
+                                    <div style="font-weight: 500; color: #495057;">Replicate SeedReam </div>
+                                    <div style="font-size: 0.8rem; color: #6c757d;">Advanced AI model</div>
+                                </div>
+                            </label>
+                            <label style="display: flex; align-items: center; padding: 0.75rem; cursor: pointer; border-radius: 4px; transition: background-color 0.2s ease;">
+                                <input type="radio" name="api-endpoint" value="flux-kontext-pro-v3" style="margin-right: 0.75rem;">
+                                <div>
+                                    <div style="font-weight: 500; color: #495057;">Flux Kontext Pro </div>
+                                    <div style="font-size: 0.8rem; color: #6c757d;">Professional AI model</div>
+                                </div>
+                            </label>
+                            <label style="display: flex; align-items: center; padding: 0.75rem; cursor: pointer; border-radius: 4px; transition: background-color 0.2s ease;">
+                                <input type="radio" name="api-endpoint" value="flux-kontext-max-v3" style="margin-right: 0.75rem;">
+                                <div>
+                                    <div style="font-weight: 500; color: #495057;">Flux Kontext Max </div>
+                                    <div style="font-size: 0.8rem; color: #6c757d;">Maximum AI model</div>
+                                </div>
+                            </label>
+                            <label style="display: flex; align-items: center; padding: 0.75rem; cursor: pointer; border-radius: 4px; transition: background-color 0.2s ease;">
+                                <input type="radio" name="api-endpoint" value="fal_seedream_v3/new" style="margin-right: 0.75rem;">
+                                <div>
+                                    <div style="font-weight: 500; color: #495057;">Fal SeedReam </div>
+                                    <div style="font-size: 0.8rem; color: #6c757d;">Fal AI model</div>
+                                </div>
+                            </label>
+                            <label style="display: flex; align-items: center; padding: 0.75rem; cursor: pointer; border-radius: 4px; transition: background-color 0.2s ease;">
+                                <input type="radio" name="api-endpoint" value="wavespeed_seedream_v3/new" style="margin-right: 0.75rem;">
+                                <div>
+                                    <div style="font-weight: 500; color: #495057;">WaveSpeed SeedReam </div>
+                                    <div style="font-size: 0.8rem; color: #6c757d;">WaveSpeed AI model</div>
+                                </div>
+                            </label>
+                            <label style="display: flex; align-items: center; padding: 0.75rem; cursor: pointer; border-radius: 4px; transition: background-color 0.2s ease;">
+                                <input type="radio" name="api-endpoint" value="byteplus_seedream_v3/new" style="margin-right: 0.75rem;">
+                                <div>
+                                    <div style="font-weight: 500; color: #495057;">Byteplus SeedReam </div>
+                                    <div style="font-size: 0.8rem; color: #6c757d;">Byteplus AI model</div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- DUAL IMAGE UPLOAD SECTION -->
+                <div class="dual-upload-container" style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 2rem;">
+                    <!-- Image Upload Box 1: Person -->
+                     
+                    <div class="image-upload-section">
+                        <label style="font-weight: 500; color: #495057; display: block; margin-bottom: 0.75rem;">1. Upload Person Image: <span style="font-size: 0.9rem; color: #6c757d;">(or select from gallery above)</span></label>
+                        <div class="drop-zone" id="apply-drop-zone-1">
+                            <div class="drop-zone-content">
+                                <div class="plus-icon">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6c757d" stroke-width="2">
+                                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                                    </svg>
+                                </div>
+                                <p style="margin: 0.5rem 0 0 0; color: #6c757d;">Upload or select from gallery above</p>
+                            </div>
+                        </div>
+                        <input type="file" id="apply-image-input-1" accept="image/*" style="display: none;">
+                        <div id="apply-image-preview-1" style="display: none; margin-top: 1rem; text-align: center;">
+                            <div style="display: inline-block; position: relative;">
+                                <img id="apply-preview-img-1" style="width: 100%; max-height: 240px; object-fit: cover; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); border: 2px solid #e9ecef;">
+                                <button onclick="removeImage(1)" style="position: absolute; top: 8px; right: 8px; background: rgba(255,255,255,0.9); border: none; border-radius: 50%; width: 24px; height: 24px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 14px; color: #dc3545; font-weight: bold; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">×</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Image Upload Box 2: Jewelry -->
+                    <div class="image-upload-section">
+                        <label style="font-weight: 500; color: #495057; display: block; margin-bottom: 0.75rem;">2. Upload Jewelry Image:</label>
+                        <div class="drop-zone" id="apply-drop-zone-2">
+                             <div class="drop-zone-content">
+                                <div class="plus-icon">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6c757d" stroke-width="2">
+                                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                                    </svg>
+                                </div>
+                                <p style="margin: 0.5rem 0 0 0; color: #6c757d;">Upload or select jewelry</p>
+                            </div>
+                        </div>
+                        <input type="file" id="apply-image-input-2" accept="image/*" style="display: none;">
+                        <div id="apply-image-preview-2" style="display: none; margin-top: 1rem; text-align: center;">
+                            <div style="display: inline-block; position: relative;">
+                                <img id="apply-preview-img-2" style="width: 100%; max-height: 240px; object-fit: cover; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); border: 2px solid #e9ecef;">
+                                <button onclick="removeImage(2)" style="position: absolute; top: 8px; right: 8px; background: rgba(255,255,255,0.9); border: none; border-radius: 50%; width: 24px; height: 24px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 14px; color: #dc3545; font-weight: bold; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">×</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI PROMPT SECTION -->
+                <div class="ai-input-section" style="margin-bottom: 2rem;">
+                    <label for="apply-prompt-textarea" style="font-weight: 500; color: #495057; display: block; margin-bottom: 0.75rem;">3. AI Prompt:</label>
+                    
+                    <div id="apply-prompt-textarea" contenteditable="true"
+                        placeholder="Select a prompt below or describe how to apply the jewelry..."
+                        style="width: 100%; min-height: 120px; padding: 1rem; border: 2px solid #e9ecef; border-radius: 8px; font-family: inherit; font-size: 1rem; resize: vertical; background: white; margin-bottom: 1.5rem; box-sizing: border-box;">
+                    </div>
+                    
+                    <!-- Category Selector for Uploaded Images -->
+                    <div id="category-selector" style="display: none; margin-bottom: 1.5rem; padding: 1rem; background: #f8f9fa; border-radius: 8px; border: 1px solid #e9ecef;">
+                        <label for="jewelry-category-select" style="font-weight: 500; color: #495057; display: block; margin-bottom: 0.5rem;">What kind of jewelry did you upload?</label>
+                        <select id="jewelry-category-select" style="width: 100%; padding: 0.75rem; border: 1px solid #ced4da; border-radius: 4px; font-size: 1rem; background-color: white;">
+                            <option value="general">General Jewelry</option>
+                            <option value="ring">Ring</option>
+                            <option value="necklace">Necklace</option>
+                            <option value="earring">Earrings</option>
+                            <option value="bangle">Bangles</option>
+                            <option value="pendant">Pendant</option>
+                            <option value="bridal">Bridal Collection</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Prompt Suggestion Boxes - Two Column Layout -->
+                    <div class="prompt-suggestions-layout" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1rem;">
+                        <!-- Left Column - Common Prompts -->
+                        <div class="common-prompts-column">
+                            <div class="prompt-column-header" style="background: linear-gradient(135deg, #28a745, #20c997); color: white; padding: 0.5rem 1rem; border-radius: 20px; font-weight: 600; text-align: center; margin-bottom: 1rem; box-shadow: 0 2px 8px rgba(40, 167, 69, 0.3);">
+                                🔧 Common Prompts
+                            </div>
+                            <div class="common-prompts-container" style="display: flex; flex-direction: column; gap: 1rem;">
+                                <div class="prompt-text-box" data-prompt="Take the jewelry items from the reference image and realistically place them on the person in the main image. Position the items where they would naturally be worn on the neck and ears.">
+                                    <div class="prompt-box-header">Prompt 1</div>
+                                    <div class="prompt-text">Realistically place the jewelry on the person where it would naturally be worn.</div>
+                                </div>
+                                <div class="prompt-text-box" data-prompt="Inpaint the jewelry from the second image onto the first image. The goal is to adorn the person with the provided jewelry. Analyze the items and place them in their appropriate locations on the person's neck and ears, ensuring a seamless and photorealistic composite.">
+                                    <div class="prompt-box-header">Prompt 2</div>
+                                    <div class="prompt-text">Analyze the items and place them in appropriate locations, ensuring a seamless and photorealistic composite.</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Right Column - Category Specific Prompts -->
+                        <div class="category-prompts-column" id="category-prompts-column" style="display: none;">
+                            <div class="prompt-column-header" style="background: linear-gradient(135deg, #007bff, #0056b3); color: white; padding: 0.5rem 1rem; border-radius: 20px; font-weight: 600; text-align: center; margin-bottom: 1rem; box-shadow: 0 2px 8px rgba(0, 123, 255, 0.3);">
+                                💎 Category Prompts
+                            </div>
+                            <div class="category-prompts-container" style="display: flex; flex-direction: column; gap: 1rem;">
+                                <!-- Category prompts will be dynamically inserted here -->
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 2rem; text-align: center;">
+                        <button id="apply-send-btn" style="padding: 0.8rem 2.5rem; background: #007bff; color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; font-size: 1.1rem;">
+                            ✨ Apply & Generate Image
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL for AI Generation Result -->
+    <div id="ai-generation-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="ai-generation-title">AI Generation Result</h3>
+                <button id="ai-generation-close-btn">Close</button>
+            </div>
+            <div id="ai-generation-content">
+                <!-- AI response will be injected here -->
+            </div>
+        </div>
+    </div>
+    
+    <!-- Include config.js and script.js for global API_BASE_URL -->
+    <script src="config.js"></script>
+    <script src="script.js"></script>
+    
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // API endpoint for the generation (using global API_BASE_URL from script.js)
+
+        // --- DOM ELEMENT REFERENCES ---
+        // Upload Area 1 (Person)
+        const applyDropZone1 = document.getElementById('apply-drop-zone-1');
+        const applyImageInput1 = document.getElementById('apply-image-input-1');
+        const applyImagePreview1 = document.getElementById('apply-image-preview-1');
+        const applyPreviewImg1 = document.getElementById('apply-preview-img-1');
+        
+        // Upload Area 2 (Jewelry)
+        const applyDropZone2 = document.getElementById('apply-drop-zone-2');
+        const applyImageInput2 = document.getElementById('apply-image-input-2');
+        const applyImagePreview2 = document.getElementById('apply-image-preview-2');
+        const applyPreviewImg2 = document.getElementById('apply-preview-img-2');
+
+        // Prompt & Action Elements
+        const applyPromptTextarea = document.getElementById('apply-prompt-textarea');
+        const applySendBtn = document.getElementById('apply-send-btn');
+        const commonPromptBoxes = document.querySelectorAll('.common-prompts-container .prompt-text-box');
+        const categoryPromptsContainer = document.querySelector('.category-prompts-container');
+        const categoryPromptsHeader = document.querySelector('.category-prompts-column .prompt-column-header');
+        const categorySelector = document.getElementById('category-selector');
+        const categorySelectDropdown = document.getElementById('jewelry-category-select');
+
+        // Modal for results
+        const aiGenerationModal = document.getElementById('ai-generation-modal');
+        const aiGenerationCloseBtn = document.getElementById('ai-generation-close-btn');
+
+        // --- STATE MANAGEMENT ---
+        let personImageFile = null;
+        let jewelryImageFile = null;
+        let selectedApiEndpoint = localStorage.getItem('selectedApiEndpoint') || 'nanobanana-v3';
+
+        // --- PROMPT DEFINITIONS ---
+        const categoryPrompts = {
+            ring: [
+                { title: "Place on Fingers", text: "Take the jewelry items from the reference image and realistically place the rings on the person's fingers in the main image. Position the rings where they would naturally be worn on the hands." },
+                { title: "Apply Realistically", text: "Inpaint the rings from the second image onto the first image. The goal is to adorn the person's hands with the provided rings. Analyze the ring styles and place them on suitable fingers, ensuring a seamless and photorealistic composite." }
+            ],
+            necklace: [
+                { title: "Place on Neck", text: "Take the jewelry items from the reference image and realistically place them on the person in the main image. Position the necklace where it would naturally be worn on the neck." },
+                { title: "Match Lighting", text: "Using [Image 2] as the source, transfer the necklace onto the person in [Image 1]. Match the lighting, shadows, and reflections from [Image 1] for a natural and realistic look." }
+            ],
+            earring: [
+                { title: "Place on Ears", text: "Take the jewelry items from the reference image and realistically place the earrings on the person's ears in the main image. Position the earrings where they would naturally be worn on the earlobes." },
+                { title: "Ensure Symmetry", text: "Inpaint the earrings from the second image onto the first image. The goal is to adorn the person's ears with the provided earrings. Analyze the earring styles and place them on both ears, ensuring a seamless and photorealistic composite." }
+            ],
+            bangle: [
+                { title: "Place on Wrists", text: "Take the jewelry items from the reference image and realistically place the bangles on the person's wrists in the main image. Position the bangles where they would naturally be worn on the arms." },
+                { title: "Stack Naturally", text: "Inpaint the bangles from the second image onto the first image. The goal is to adorn the person's wrists with the provided bangles. Consider natural stacking and positioning for a realistic look." }
+            ],
+            pendant: [
+                { title: "Place on Chain", text: "Take the jewelry items from the reference image and realistically place the pendant on the person's chest in the main image. Position the pendant where it would naturally hang on a chain around the neck." },
+                { title: "Natural Hanging", text: "Inpaint the pendant from the second image onto the first image. The goal is to show the pendant naturally hanging from a chain, considering gravity and the person's pose." }
+            ],
+            bridal: [
+                { title: "Bridal Elegance", text: "Take the jewelry items from the reference image and realistically place them on the person in the main image. Position the bridal jewelry set where it would naturally be worn, creating an elegant bridal look." },
+                { title: "Complete Bridal Set", text: "Inpaint the bridal jewelry from the second image onto the first image. The goal is to create a complete bridal jewelry look with proper placement of all pieces for a wedding-ready appearance." }
+            ],
+            general: [
+                { title: "Place Jewelry Realistically", text: "Take the jewelry items from the reference image and realistically place them on the person in the main image. Position the items where they would naturally be worn on the neck and ears." },
+                { title: "Apply with Analysis", text: "Inpaint the jewelry from the second image onto the first image. The goal is to adorn the person with the provided jewelry. Analyze the items and place them in their appropriate locations, ensuring a seamless composite." }
+            ]
+        };
+
+        // --- CORE FUNCTIONS ---
+
+        /**
+         * Sets up a file uploader with drag-and-drop and click support.
+         * @param {HTMLElement} dropZone - The drag-and-drop area.
+         * @param {HTMLInputElement} input - The file input element.
+         * @param {HTMLElement} previewContainer - The container for the image preview.
+         * @param {HTMLImageElement} previewImg - The img element for the preview.
+         * @param {function} onFileLoad - Callback function when a file is loaded.
+         */
+        function setupUploader(dropZone, input, previewContainer, previewImg, onFileLoad) {
+            const handleFile = (file) => {
+                if (file && file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        previewImg.src = e.target.result;
+                        previewContainer.style.display = 'block';
+                        dropZone.style.display = 'none';
+                        onFileLoad(file);
+                    };
+                    reader.readAsDataURL(file);
+                } else {
+                    alert('Please select a valid image file.');
+                }
+            };
+
+            dropZone.addEventListener('click', () => input.click());
+            input.addEventListener('change', (e) => e.target.files.length && handleFile(e.target.files[0]));
+            
+            dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.style.borderColor = '#007bff'; });
+            dropZone.addEventListener('dragleave', (e) => { e.preventDefault(); dropZone.style.borderColor = '#ced4da'; });
+            dropZone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropZone.style.borderColor = '#ced4da';
+                e.dataTransfer.files.length && handleFile(e.dataTransfer.files[0]);
+            });
+        }
+        
+        /**
+         * Updates the category-specific prompt suggestions in the UI.
+         * @param {string} category - The category of jewelry (e.g., 'ring', 'necklace').
+         */
+        function updatePromptSuggestions(category) {
+            const prompts = categoryPrompts[category] || categoryPrompts.general;
+            const categoryPromptsColumn = document.getElementById('category-prompts-column');
+            
+            // Map category names to display names with appropriate icons
+            const categoryDisplayNames = {
+                'ring': '💍 Ring Prompts',
+                'necklace': '📿 Necklace Prompts', 
+                'earring': '💎 Earring Prompts',
+                'bangle': '💫 Bangle Prompts',
+                'pendant': '🔮 Pendant Prompts',
+                'bridal': '👰 Bridal Prompts',
+                'general': '💎 General Prompts'
+            };
+            
+            // Show the category prompts column
+            if (categoryPromptsColumn) {
+                categoryPromptsColumn.style.display = 'block';
+            }
+            
+            categoryPromptsHeader.textContent = categoryDisplayNames[category] || '💎 Category Prompts';
+            categoryPromptsContainer.innerHTML = ''; // Clear existing prompts
+            
+            prompts.forEach(prompt => {
+                const textBox = document.createElement('div');
+                textBox.className = 'prompt-text-box';
+                textBox.setAttribute('data-prompt', prompt.text);
+                
+                textBox.innerHTML = `
+                    <div class="prompt-box-header">${prompt.title}</div>
+                    <div class="prompt-text">${prompt.text}</div>`;
+                
+                textBox.addEventListener('click', () => {
+                    applyPromptTextarea.textContent = prompt.text;
+                    applyPromptTextarea.focus();
+                });
+                categoryPromptsContainer.appendChild(textBox);
+            });
+        }
+        
+        // --- EVENT LISTENERS INITIALIZATION ---
+
+        // Settings dropdown functionality
+        const settingsBtn = document.getElementById('settings-btn');
+        const settingsDropdown = document.getElementById('settings-dropdown');
+        const apiEndpointRadios = document.querySelectorAll('input[name="api-endpoint"]');
+
+        // Set initial radio button state from localStorage
+        apiEndpointRadios.forEach(radio => {
+            if (radio.value === selectedApiEndpoint) {
+                radio.checked = true;
+            }
+        });
+
+        // Toggle settings dropdown
+        settingsBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            settingsDropdown.style.display = settingsDropdown.style.display === 'none' ? 'block' : 'none';
+        });
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!settingsBtn.contains(e.target) && !settingsDropdown.contains(e.target)) {
+                settingsDropdown.style.display = 'none';
+            }
+        });
+
+        // Handle API endpoint selection
+        apiEndpointRadios.forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                selectedApiEndpoint = e.target.value;
+                localStorage.setItem('selectedApiEndpoint', selectedApiEndpoint);
+                
+                // Show notification about endpoint change
+                showEndpointChangeNotification(selectedApiEndpoint);
+                
+                // Close dropdown after selection
+                setTimeout(() => {
+                    settingsDropdown.style.display = 'none';
+                }, 500);
+            });
+        });
+
+        // Setup the two uploaders
+        setupUploader(applyDropZone1, applyImageInput1, applyImagePreview1, applyPreviewImg1, (file) => {
+            personImageFile = file;
+        });
+
+        setupUploader(applyDropZone2, applyImageInput2, applyImagePreview2, applyPreviewImg2, (file) => {
+            jewelryImageFile = file;
+            categorySelector.style.display = 'block'; // Show manual selector on upload
+            updatePromptSuggestions(categorySelectDropdown.value);
+        });
+
+        // Event listener for common prompt boxes
+        commonPromptBoxes.forEach(box => {
+            box.addEventListener('click', () => {
+                applyPromptTextarea.textContent = box.dataset.prompt;
+                applyPromptTextarea.focus();
+            });
+        });
+        
+        // Listener for the manual category selector dropdown
+        categorySelectDropdown.addEventListener('change', (e) => {
+            updatePromptSuggestions(e.target.value);
+        });
+
+        // Main "Apply & Generate" button action
+        applySendBtn.addEventListener('click', async () => {
+            const prompt = applyPromptTextarea.textContent.trim() || applyPromptTextarea.innerText.trim();
+
+            if (!personImageFile) return alert('Please upload the person image (Box 1).');
+            if (!jewelryImageFile) return alert('Please upload or select a jewelry image (Box 2).');
+            if (!prompt) return alert('Please enter a prompt or select one from the suggestions.');
+
+            const content = document.getElementById('ai-generation-content');
+            aiGenerationModal.style.display = 'flex';
+            content.innerHTML = `<div class="ai-generation-loading"><div class="loading-spinner"></div><p>Applying jewelry...</p><p class="loading-subtitle">This might take a moment.</p></div>`;
+
+            applySendBtn.textContent = 'Processing...';
+            applySendBtn.disabled = true;
+
+            try {
+                const formData = new FormData();
+                formData.append('file1', personImageFile);
+                formData.append('file2', jewelryImageFile);
+                formData.append('prompt', prompt);
+
+                // Handle different endpoint patterns for different models
+                let endpointUrl;
+                if (selectedApiEndpoint === 'flux-kontext-pro-v3') {
+                    endpointUrl = `${window.API_BASE_URL}/flux-kontext-pro-v3`;
+                } else if (selectedApiEndpoint === 'flux-kontext-max-v3') {
+                    endpointUrl = `${window.API_BASE_URL}/flux-kontext-max-v3`;
+                } else if (selectedApiEndpoint === 'fal_seedream_v3') {
+                    endpointUrl = `${window.API_BASE_URL}/fal_seedream_v3/new`;
+                } else if (selectedApiEndpoint === 'wavespeed_seedream_v3') {
+                    endpointUrl = `${window.API_BASE_URL}/wavespeed_seedream_v3/new`;
+                } else {
+                    // Default pattern for existing models
+                    endpointUrl = `${window.API_BASE_URL}/${selectedApiEndpoint}`;
+                }
+
+                const response = await fetch(endpointUrl, {
+                    method: 'POST',
+                    body: formData,
+                    headers: { 'Authorization': `Bearer ${localStorage.getItem('selectedClientToken')}` }
+                });
+
+                if (!response.ok) throw new Error(`API Error: ${response.status} ${response.statusText}`);
+
+                // Check if response is JSON (new API format) or blob (old format)
+                const contentType = response.headers.get('content-type');
+                let imageUrl;
+
+                if (contentType && contentType.includes('application/json')) {
+                    // New API format - JSON response with image_url
+                    const jsonResponse = await response.json();
+                    console.log('Apply Jewelry API Response:', jsonResponse);
+                    
+                    if (jsonResponse.status === 'success' && jsonResponse.image_url) {
+                        // Construct full image URL
+                        imageUrl = `${window.API_BASE_URL}/${jsonResponse.image_url}`;
+                        console.log('Apply Jewelry Image URL:', imageUrl);
+                    } else {
+                        throw new Error(jsonResponse.message || 'Invalid API response format');
+                    }
+                } else {
+                    // Old API format - direct blob response
+                    const imageBlob = await response.blob();
+                    imageUrl = URL.createObjectURL(imageBlob);
+                }
+
+                content.innerHTML = `
+                    <div class="generated-image-container">
+                        <img src="${imageUrl}" alt="Generated jewelry application" class="generated-image">
+                    </div>
+                    <div style="text-align: center;">
+                         <a href="${imageUrl}" download="applied-jewelry.png" class="download-btn">Download Image</a>
+                    </div>`;
+
+            } catch (error) {
+                console.error('Apply Jewelry Error:', error);
+                content.innerHTML = `<p style="color: #dc3545; text-align: center;">An error occurred: ${error.message}. Please try again.</p>`;
+            } finally {
+                applySendBtn.textContent = '✨ Apply & Generate Image';
+                applySendBtn.disabled = false;
+            }
+        });
+
+        // Modal close button
+        aiGenerationCloseBtn.addEventListener('click', () => aiGenerationModal.style.display = 'none');
+        
+        // --- GLOBAL FUNCTIONS for inline HTML onclick ---
+        
+        // This function is called from the HTML when a gallery image is clicked
+        window.selectImageFromGallery = (imageSrc, imageName) => {
+            fetch(imageSrc, {headers: { 'Authorization': `Bearer ${localStorage.getItem('selectedClientToken')}` }})
+                .then(res => res.blob())
+                .then(blob => {
+                    const file = new File([blob], `${imageName}.jpg`, { type: blob.type });
+                    
+                    // Detect jewelry category from the image source path
+                    let detectedCategory = 'general';
+                    if (imageSrc.includes('/RingModel/')) {
+                        detectedCategory = 'ring';
+                    } else if (imageSrc.includes('/NecklaceModel/')) {
+                        detectedCategory = 'necklace';
+                    } else if (imageSrc.includes('/EarringsModel/')) {
+                        detectedCategory = 'earring';
+                    } else if (imageSrc.includes('/bangles/')) {
+                        detectedCategory = 'bangle';
+                    } else if (imageSrc.includes('/pendant/')) {
+                        detectedCategory = 'pendant';
+                    } else if (imageSrc.includes('/BridalModel/')) {
+                        detectedCategory = 'bridal';
+                    } else if (imageSrc.includes('/CommanModel/')) {
+                        detectedCategory = 'general';
+                    }
+                    
+                    // Set as person image (first upload box)
+                    personImageFile = file;
+                    applyPreviewImg1.src = URL.createObjectURL(file);
+                    applyImagePreview1.style.display = 'block';
+                    applyDropZone1.style.display = 'none';
+                    
+                    // Update category-specific prompts based on selected image
+                    updatePromptSuggestions(detectedCategory);
+                    
+                    // Update the category selector dropdown to match detected category
+                    categorySelectDropdown.value = detectedCategory;
+                    
+                    // Show notification about selected image with category info
+                    showImageSelectionNotification(imageName, detectedCategory);
+                })
+                .catch(error => console.error('Error selecting image from gallery:', error));
+        };
+
+        // This function is called from the HTML 'x' button on image previews
+        window.removeImage = (imageNumber) => {
+            if (imageNumber === 1) {
+                applyImagePreview1.style.display = 'none';
+                applyDropZone1.style.display = 'flex';
+                applyImageInput1.value = '';
+                personImageFile = null;
+                
+                // Hide category prompts when person image is removed (since it contains category info)
+                const categoryPromptsColumn = document.getElementById('category-prompts-column');
+                if (categoryPromptsColumn) {
+                    categoryPromptsColumn.style.display = 'none';
+                }
+            } else if (imageNumber === 2) {
+                applyImagePreview2.style.display = 'none';
+                applyDropZone2.style.display = 'flex';
+                applyImageInput2.value = '';
+                jewelryImageFile = null;
+                categorySelector.style.display = 'none';
+            }
+        };
+        
+        // --- NOTIFICATION FUNCTIONS ---
+        
+        /**
+         * Shows a notification when API endpoint is changed
+         * @param {string} endpoint - Selected endpoint
+         */
+        function showEndpointChangeNotification(endpoint) {
+            const endpointNames = {
+                'nanobanana-v3': 'NanoBanana v3',
+                'seedream-v3': 'SeedReam v3',
+                'flux-kontext-pro-v3': 'Flux Kontext Pro v3',
+                'flux-kontext-max-v3': 'Flux Kontext Max v3',
+                'fal_seedream_v3': 'Fal SeedReam v3',
+                'wavespeed_seedream_v3': 'WaveSpeed SeedReam v3'
+            };
+            
+            const endpointIcons = {
+                'nanobanana-v3': '🔧',
+                'seedream-v3': '🚀',
+                'flux-kontext-pro-v3': '⚡',
+                'flux-kontext-max-v3': '🔥',
+                'fal_seedream_v3': '🎯',
+                'wavespeed_seedream_v3': '🌊'
+            };
+            
+            const endpointName = endpointNames[endpoint] || endpoint;
+            const endpointIcon = endpointIcons[endpoint] || '⚙️';
+            
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 1rem 1.5rem;
+                border-radius: 8px;
+                color: white;
+                font-weight: 500;
+                z-index: 10000;
+                max-width: 350px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                transform: translateX(100%);
+                transition: transform 0.3s ease;
+                background: linear-gradient(135deg, #007bff, #0056b3);
+                border-left: 4px solid #28a745;
+            `;
+            
+            notification.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                    <span style="font-size: 1.2rem;">${endpointIcon}</span>
+                    <div>
+                        <div style="font-weight: 600; margin-bottom: 0.25rem;">API Endpoint Updated!</div>
+                        <div style="font-size: 0.9rem; opacity: 0.9;">Now using ${endpointName}</div>
+                        <div style="font-size: 0.8rem; opacity: 0.8; margin-top: 0.25rem;">Setting saved for future use</div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Animate in
+            setTimeout(() => {
+                notification.style.transform = 'translateX(0)';
+            }, 100);
+            
+            // Remove after 3 seconds
+            setTimeout(() => {
+                notification.style.transform = 'translateX(100%)';
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 300);
+            }, 3000);
+        }
+        
+        /**
+         * Shows a notification when an image is selected from gallery
+         * @param {string} imageName - Name of the selected image
+         * @param {string} category - Detected jewelry category
+         */
+        function showImageSelectionNotification(imageName, category) {
+            const categoryNames = {
+                'ring': 'Ring',
+                'necklace': 'Necklace',
+                'earring': 'Earrings',
+                'bangle': 'Bangles',
+                'pendant': 'Pendant',
+                'bridal': 'Bridal Collection',
+                'general': 'General Jewelry'
+            };
+            
+            const categoryIcons = {
+                'ring': '💍',
+                'necklace': '📿',
+                'earring': '💎',
+                'bangle': '💫',
+                'pendant': '🔮',
+                'bridal': '👰',
+                'general': '💎'
+            };
+            
+            const categoryName = categoryNames[category] || 'Jewelry';
+            const categoryIcon = categoryIcons[category] || '💎';
+            
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 1rem 1.5rem;
+                border-radius: 8px;
+                color: white;
+                font-weight: 500;
+                z-index: 10000;
+                max-width: 380px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                transform: translateX(100%);
+                transition: transform 0.3s ease;
+                background: linear-gradient(135deg, #28a745, #20c997);
+                border-left: 4px solid #ffc107;
+            `;
+            
+            notification.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                    <span style="font-size: 1.2rem;">${categoryIcon}</span>
+                    <div>
+                        <div style="font-weight: 600; margin-bottom: 0.25rem;">${categoryName} Image Selected!</div>
+                        <div style="font-size: 0.9rem; opacity: 0.9;">${imageName} → Person Image</div>
+                        <div style="font-size: 0.8rem; opacity: 0.8; margin-top: 0.25rem;">Category prompts now available!</div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Animate in
+            setTimeout(() => {
+                notification.style.transform = 'translateX(0)';
+            }, 100);
+            
+            // Remove after 4 seconds
+            setTimeout(() => {
+                notification.style.transform = 'translateX(100%)';
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 300);
+            }, 4000);
+        }
+        
+        // Category prompts are hidden by default and will be shown when jewelry is selected
+        
+        // Check for image from URL parameters first
+        const urlParams = new URLSearchParams(window.location.search);
+        const urlImagePath = urlParams.get('imagePath');
+        const urlImageName = urlParams.get('imageName');
+        const urlImageTitle = urlParams.get('imageTitle');
+        
+        if (urlImagePath) {
+            // Helper: build a safe absolute HTTPS URL for the image
+            const resolveAbsoluteImageUrl = (raw) => {
+                const API_BASE = `${window.API_BASE_URL}`
+                let u = decodeURIComponent(raw || '').trim();
+
+                // If starts with // or http, normalize to https if page is https
+                try {
+                    const currentIsHttps = location.protocol === 'https:';
+                    if (u.startsWith('http://') && currentIsHttps) {
+                        u = u.replace(/^http:\/\//i, 'https://'); // avoid mixed content
+                    }
+                    if (u.startsWith('https://') || u.startsWith('http://')) {
+                        return u;
+                    }
+                } catch {}
+
+                // Relative paths or bare filenames
+                if (u.startsWith('/images/')) return API_BASE + u;
+                if (u.startsWith('images/')) return API_BASE + '/' + u;
+
+                // Bare filename fallback
+                if (u && !u.includes('/')) return `${API_BASE}/images/${u}`;
+
+                // As a final fallback, attach to API base
+                return `${API_BASE}/${u.replace(/^\/+/, '')}`;
+            };
+
+            const imageUrl = resolveAbsoluteImageUrl(urlImagePath);
+            const filename = (urlImageName ? decodeURIComponent(urlImageName) : 'selected-jewelry.jpg')
+                            .split('/').pop();
+
+            // 1) Show preview immediately (don't block on fetch)
+            applyPreviewImg2.src = imageUrl;
+            applyPreviewImg2.alt = filename;
+            applyImagePreview2.style.display = 'block';
+            applyDropZone2.style.display = 'none';
+
+            // Show selector + prompts
+            categorySelector.style.display = 'block';
+            updatePromptSuggestions(categorySelectDropdown.value);
+
+            // Nice toast
+            (function () {
+                const n = document.createElement('div');
+                n.style.cssText = `
+                position:fixed;top:20px;right:20px;padding:1rem 1.5rem;border-radius:8px;
+                color:#fff;font-weight:500;z-index:10000;max-width:380px;
+                box-shadow:0 4px 12px rgba(0,0,0,0.15);
+                background:linear-gradient(135deg,#28a745,#20c997);border-left:4px solid #ffc107;`;
+                const displayTitle = urlImageTitle ? decodeURIComponent(urlImageTitle) : filename;
+                n.innerHTML = `
+                <div style="display:flex;align-items:center;gap:.5rem;">
+                    <span style="font-size:1.2rem;">💎</span>
+                    <div>
+                    <div style="font-weight:600;">Jewelry Image Loaded!</div>
+                    <div style="font-size:.9rem;opacity:.9;">${displayTitle}</div>
+                    <div style="font-size:.8rem;opacity:.8;margin-top:.25rem;">From URL Parameters</div>
+                    </div>
+                </div>`;
+                document.body.appendChild(n);
+                setTimeout(() => n.remove(), 4000);
+            })();
+
+            // 2) Now try to fetch → File for upload (may fail cross-origin; preview still shows)
+            fetch(imageUrl,{headers:{'Authorization': `Bearer ${localStorage.getItem('selectedClientToken')}`}}, { cache: 'no-store' })
+                .then(r => {
+                    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+                    return r.blob();
+                })
+                .then(blob => {
+                    jewelryImageFile = new File([blob], filename, { type: blob.type || 'image/jpeg' });
+                    // (optional) console.log('Created uploadable File from URL:', jewelryImageFile);
+                })
+                .catch(err => {
+                    console.warn('Could not fetch image for upload (CORS/mixed content?):', err);
+                    // jewelryImageFile remains null; user can still see preview.
+                    // To allow upload without reselect: serve images with CORS headers from your domain
+                    // or proxy the image via your API and return as a blob.
+                });
+
+            // Clean the URL (no reload)
+            history.replaceState({}, document.title, location.pathname);
+        } else {
+            // Check for selected image from sessionStorage (when navigated from index.html modal)
+        const selectedImagePath = sessionStorage.getItem('selectedImagePath');
+        if (selectedImagePath) {
+            console.log('selectedImagePath', selectedImagePath);
+            
+            // Add timeout to ensure proper image loading on first page load
+            setTimeout(() => {
+                // Display the image and create a proper File object for upload
+                const filename = selectedImagePath.split('/').pop() || 'selected-jewelry.jpg';
+            
+                // Construct the correct image URL using global API_BASE_URL
+                let imageUrl = selectedImagePath;
+                
+                // If selectedImagePath is a relative path starting with /images/, construct the full URL
+                if (selectedImagePath.startsWith('/images/')) {
+                    imageUrl = window.API_BASE_URL + selectedImagePath;
+                } else if (selectedImagePath.startsWith('images/')) {
+                    imageUrl = window.API_BASE_URL + '/' + selectedImagePath;
+                } else if (!selectedImagePath.startsWith('http')) {
+                    // If it's not already a full URL, assume it's a filename and construct the URL
+                    const filenameOnly = selectedImagePath.split('/').pop();
+                    imageUrl = `${window.API_BASE_URL}/images/${filenameOnly}`;
+                }
+            
+            console.log('Original selectedImagePath:', selectedImagePath);
+            console.log('Final imageUrl:', imageUrl);
+
+            // Create a new image element to preload the image
+            const tempImg = new Image();
+            tempImg.onload = function() {
+                // Image loaded successfully, now display it
+                applyPreviewImg2.src = imageUrl;
+                applyPreviewImg2.alt = filename;
+                applyImagePreview2.style.display = 'block';
+                applyDropZone2.style.display = 'none';
+                
+                // Show category selector and update prompts
+                categorySelector.style.display = 'block';
+                updatePromptSuggestions(categorySelectDropdown.value);
+                
+                // Fetch the image to create a proper File object for upload
+                fetch(imageUrl, {headers: { 'Authorization': `Bearer ${localStorage.getItem('selectedClientToken')}` }})
+                    .then(response => response.blob())
+                    .then(blob => {
+                        jewelryImageFile = new File([blob], filename, { type: blob.type });
+                        console.log('File object created successfully:', jewelryImageFile);
+                    })
+                    .catch(error => {
+                        console.error('Error creating file object:', error);
+                        jewelryImageFile = null;
+                    });
+            };
+            
+            tempImg.onerror = function() {
+                console.error('Error loading image from URL:', imageUrl);
+                // Show error notification if image fails to load
+                const errorNotification = document.createElement('div');
+                errorNotification.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    padding: 1rem 1.5rem;
+                    border-radius: 8px;
+                    color: white;
+                    font-weight: 500;
+                    z-index: 10000;
+                    max-width: 350px;
+                    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                    background: linear-gradient(135deg, #dc3545, #c82333);
+                `;
+                errorNotification.innerHTML = `
+                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                        <span style="font-size: 1.2rem;">⚠️</span>
+                        <div>
+                            <div style="font-weight: 600;">Failed to Load Image</div>
+                            <div style="font-size: 0.9rem; opacity: 0.9;">Please select an image manually</div>
+                        </div>
+                    </div>
+                `;
+                document.body.appendChild(errorNotification);
+                
+                setTimeout(() => {
+                    if (errorNotification.parentNode) {
+                        errorNotification.parentNode.removeChild(errorNotification);
+                    }
+                }, 3000);
+            };
+            
+            // Start loading the image
+            tempImg.src = imageUrl;
+            
+            // Show notification
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 1rem 1.5rem;
+                border-radius: 8px;
+                color: white;
+                font-weight: 500;
+                z-index: 10000;
+                max-width: 350px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                background: linear-gradient(135deg, #28a745, #20c997);
+                border-left: 4px solid #ffc107;
+            `;
+            notification.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                    <span style="font-size: 1.2rem;">💎</span>
+                    <div>
+                        <div style="font-weight: 600;">Jewelry Image Loaded!</div>
+                        <div style="font-size: 0.9rem; opacity: 0.9;">${filename}</div>
+                        <div style="font-size: 0.8rem; opacity: 0.8; margin-top: 0.25rem;">From Session Storage</div>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(notification);
+            
+            // Remove notification after 3 seconds
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.parentNode.removeChild(notification);
+                }
+            }, 3000);
+            
+                // Clear the sessionStorage item so it doesn't load again
+                sessionStorage.removeItem('selectedImagePath');
+            }, 500); // 500ms timeout to ensure proper initialization
+        }
+        } // Close the else block for URL parameters check
+    });
+    </script>
+</body>
+
+</html>

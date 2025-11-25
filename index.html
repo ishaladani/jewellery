@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jewelry Image Search</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="container">
+        <h1>Jewelry Image Search</h1>
+        <p class="subtitle">Upload an image or describe what you're looking for to find similar items from our
+            collection.</p>
+
+        <div class="search-tabs">
+            <button class="tab-button active" data-tab="image">🖼️ Image Search</button>
+            <button class="tab-button" data-tab="text">🔍 Text Search</button>
+            <button class="tab-button" data-tab="hybrid">🧬 Hybrid Search</button>
+            <a class="tab-button" href="keyword.html">🔑 Keyword Search</a>
+            <a class="tab-button" href="ai-jewelry.html">🔍 AI Jewelry Design</a>
+            <a class="tab-button" href="apply-jewelry.html">🔍 Apply Jewelry</a>
+            <a class="tab-button" href="jewelryStudio.html">💎 Jewelry Studio</a>
+            <a class="tab-button" href="history.html">📚 History</a>
+            <a class="tab-button" href="positive-negative.html">➕➖ Positive Negative</a>
+        </div>
+
+        <div class="main-content">
+            <div class="search-panel">
+                <div id="image-tab" class="tab-content active">
+                    <h3>Upload Image</h3>
+                    <div class="action-buttons-container" style="margin-bottom: 1.5rem;">
+                        <label style="font-weight: 500; color: #495057; display: block; margin-bottom: 0.75rem;">Process
+                            Image:</label>
+                        <div class="action-buttons">
+                            <button class="action-button" data-endpoint="/chatgpt/new">ChatGPT</button>
+                            <button class="action-button" data-endpoint="/gemini/new">Gemini</button>
+                            <button class="action-button" data-endpoint="/bgremover/new">BG Remover</button>
+                            <button class="action-button" data-endpoint="/qwen/new">Qwen</button>
+                            <button class="action-button" data-endpoint="/nanobanana/new">NanoBanana</button>
+                            <button class="action-button" data-endpoint="/flux/new">Flux</button>
+                            <button class="action-button" data-endpoint="/flux/new/bfl">BFL-Flux</button>
+                            <button class="action-button" data-endpoint="/seedream/new">Seedream</button>
+
+                        </div>
+                    </div>
+                    <div id="drop-zone" class="drop-zone">
+                        <input type="file" id="image-input" accept="image/*" class="file-input" title="Image Upload">
+                        <div id="drop-zone-prompt" class="drop-zone-prompt">
+                            <svg class="upload-icon" xmlns="http://www.w3.org/2000/svg" width="50" height="50"
+                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                <polyline points="17 8 12 3 7 8" />
+                                <line x1="12" y1="3" x2="12" y2="15" />
+                            </svg>
+                            <p><strong>Drag & drop</strong> an image here, or click to select</p>
+                            <span id="file-name" class="file-name">No file chosen</span>
+                        </div>
+                        <div id="image-preview-container" class="image-preview-container" style="display: none;">
+                            <div class="image-preview-wrapper">
+                                <img id="image-preview" class="image-preview clickable" alt="Uploaded image preview">
+                                <div class="image-info">
+                                    <span id="preview-filename" class="preview-filename"></span>
+                                    <span id="preview-size" class="preview-size"></span>
+                                </div>
+                                <div id="image-history-info" class="image-history-info" style="display: none;">
+                                    <span id="history-text">Version 1 of 1</span>
+                                </div>
+                            </div>
+                            <div class="preview-controls">
+                                <button id="edit-image" class="edit-image">Edit Image</button>
+                                <button id="undo-image" class="undo-image" disabled>Undo</button>
+                                <button id="redo-image" class="redo-image" disabled>Redo</button>
+                                <button id="remove-image" class="remove-image">Remove</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="text-tab" class="tab-content">
+                    <h3>Describe What You're Looking For</h3>
+                    <div class="text-search-container">
+                        <div class="text-input-wrapper">
+                            <input type="text" id="text-query" class="text-input"
+                                placeholder="e.g., gold necklace with diamonds, vintage silver bracelet, pearl earrings...">
+                            <button id="spell-check-btn" class="spell-check-btn" title="Check spelling">
+                                <svg class="spell-check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="m6 16 6-12 6 12" />
+                                    <path d="m8 12 8 0" />
+                                    <path d="m12 20 7-7" />
+                                    <path d="m19 13-7 7-4-4" />
+                                </svg>
+                                <span class="spell-check-text">Spell Check</span>
+                            </button>
+                        </div>
+                        <div id="spell-suggestions" class="spell-suggestions"></div>
+                        <div id="text-examples" style="margin-top: 1rem; font-size: 0.875rem; color: #6c757d;">
+                            <p><strong>Try examples:</strong></p>
+                            <ul style="margin: 0.5rem 0; padding-left: 1.2rem;">
+                                <li style="cursor: pointer; margin: 0.25rem 0;" data-example="diamond engagement ring">
+                                    diamond engagement ring</li>
+                                <li style="cursor: pointer; margin: 0.25rem 0;" data-example="vintage gold earrings">
+                                    vintage gold earrings</li>
+                                <li style="cursor: pointer; margin: 0.25rem 0;" data-example="silver chain bracelet">
+                                    silver chain bracelet</li>
+                                <li style="cursor: pointer; margin: 0.25rem 0;" data-example="pearl necklace">pearl
+                                    necklace</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="hybrid-tab" class="tab-content">
+                    <h3>Combine Image & Text Search</h3>
+                    <p style="font-size: 0.9rem; color: #6c757d; margin-top: -1rem; margin-bottom: 1.5rem;">
+                        Upload an image and provide a description for the most relevant results.
+                    </p>
+
+                    <div class="text-search-container">
+                        <label for="hybrid-text-query"
+                            style="font-weight: 500; color: #495057; display: block; margin-bottom: 0.75rem;">Description:</label>
+                        <div class="text-input-wrapper">
+                            <input type="text" id="hybrid-text-query" class="text-input"
+                                placeholder="Describe the jewelry (e.g., gold ring with diamonds)">
+                            <button id="hybrid-spell-check-btn" class="spell-check-btn" title="Check spelling">
+                                <svg class="spell-check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="m6 16 6-12 6 12" />
+                                    <path d="m8 12 8 0" />
+                                    <path d="m12 20 7-7" />
+                                    <path d="m19 13-7 7-4-4" />
+                                </svg>
+                                <span class="spell-check-text">Spell Check</span>
+                            </button>
+                        </div>
+                        <div id="hybrid-spell-suggestions" class="spell-suggestions"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="controls-panel" id="search-controls-panel">
+                <h3>Search Controls</h3>
+
+                <div id="current-query" class="current-query" style="display: none;">
+                    <strong>Current query:</strong> <span id="query-text"></span>
+                </div>
+
+                <div id="search-controls" class="search-controls">
+                    <div class="slider-container">
+                        <label for="quantity-slider">Number of Results</label>
+                        <div class="slider-wrapper">
+                            <input type="range" id="quantity-slider" min="1" max="50" value="10">
+                            <span id="quantity-value" class="slider-value">10</span>
+                        </div>
+                    </div>
+                    <div id="accuracy-slider-container">
+                        <div class="slider-container">
+                            <label for="accuracy-slider">Search Accuracy</label>
+                            <div class="slider-wrapper">
+                                <input type="range" id="accuracy-slider" min="1" max="100" value="70">
+                                <span id="accuracy-value" class="slider-value">70%</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="search-button-wrapper">
+                        <button id="text-search-button" style="display: none;">Search by Description</button>
+                        <button id="image-search-button">Search Similar Images</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="results-container" class="results-grid">
+        </div>
+    </div>
+
+    <!-- MODALS (COMMON TO ALL PAGES) -->
+    <div id="image-editor-modal" class="editor-modal">
+        <div class="editor-content">
+            <div class="editor-header">
+                <h3>Image Editor</h3>
+                <button class="editor-close" id="editor-close-btn">&times;</button>
+            </div>
+            <div class="editor-body">
+                <div class="editor-canvas-container">
+                    <canvas id="editor-canvas" class="editor-canvas"></canvas>
+                </div>
+                <div class="editor-controls">
+                    <div class="editor-section">
+                        <h4>Crop (1:1 Ratio)</h4>
+                        <div id="crop-instruction" class="editor-instruction"
+                            style="font-size: 0.875rem; color: #6c757d; margin-bottom: 1rem;">
+                            Drag to move the square, drag corners to resize.
+                        </div>
+                    </div>
+                    <div class="editor-section">
+                        <h4>Adjustments</h4>
+                        <div class="editor-slider-group">
+                            <label for="brightness-slider">Brightness</label>
+                            <div class="editor-slider-wrapper">
+                                <input type="range" id="brightness-slider" class="editor-slider" min="-100" max="100"
+                                    value="0">
+                                <span id="brightness-value" class="editor-slider-value">0</span>
+                            </div>
+                        </div>
+                        <div class="editor-slider-group">
+                            <label for="contrast-slider">Contrast</label>
+                            <div class="editor-slider-wrapper">
+                                <input type="range" id="contrast-slider" class="editor-slider" min="-100" max="100"
+                                    value="0">
+                                <span id="contrast-value" class="editor-slider-value">0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="editor-action-buttons">
+                <button id="editor-cancel-btn" class="btn-cancel">Cancel</button>
+                <button id="editor-apply-btn" class="btn-apply">Apply Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="image-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title">Image Viewer</h3>
+                <button class="close" id="modal-close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-image-section">
+                    <img id="modal-image" class="modal-image" src="" alt="">
+                    <div class="modal-info" id="modal-info"></div>
+                    <button class="nav-button prev-button" id="prev-button">‹</button>
+                    <button class="nav-button next-button" id="next-button">›</button>
+                </div>
+                <div class="modal-results-section" id="modal-results-section" style="display: none;">
+                    <div class="results-header">
+                        <h4>Search Results</h4>
+                        <span class="results-count" id="modal-results-count">0 results</span>
+                    </div>
+                    <div class="modal-results-container" id="modal-results-container">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button id="fixed-search-button">Search Similar Images</button>
+                <button id="copy-navigate-button">Apply Jewelry On Models</button>
+                <button id="modal-close-button">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="search-results-modal" class="modal">
+        <div class="modal-content search-results-modal-content">
+            <div class="modal-header">
+                <h3 id="search-results-title">Search Results</h3>
+                <button class="close" id="search-results-close-btn">&times;</button>
+            </div>
+            <div class="modal-body123">
+                <div class="search-results-grid-container" id="search-results-grid-container">
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button id="search-results-close-button">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="ai-generation-modal"
+        style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center;">
+        <div
+            style="background: white; border-radius: 12px; padding: 2rem; width: 65%; height: 80%; max-width: 1200px; max-height: 800px; overflow-y: auto; box-shadow: 0 10px 30px rgba(0,0,0,0.3);">
+            <div
+                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; border-bottom: 2px solid #e9ecef; padding-bottom: 1rem;">
+                <h3 id="ai-generation-title" style="margin: 0; color: #495057;">AI Image Generation</h3>
+                <button id="ai-generation-close-btn"
+                    style="background: #dc3545; color: white; border: none; border-radius: 6px; padding: 0.5rem 1rem; cursor: pointer; font-size: 0.9rem;">Close</button>
+            </div>
+            <div id="ai-generation-content" style="max-height: 60vh; overflow-y: auto;">
+            </div>
+        </div>
+    </div>
+    
+    <script src="config.js"></script>
+    <script src="script.js"></script>
+</body>
+
+</html>

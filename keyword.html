@@ -1,0 +1,1878 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Keyword Search - Jewelry</title>
+    <style>
+        /* BASIC RESET & LAYOUT */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f8f9fa;
+            color: #343a40;
+            line-height: 1.6;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 1500px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        h1 {
+            text-align: center;
+            color: #212529;
+            font-size: 2.25rem;
+            margin-bottom: 0.5rem;
+            margin-top: 0;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #6c757d;
+            margin-bottom: 3rem;
+            font-size: 1.1rem;
+            margin-top: 0;
+            line-height: 1.5;
+        }
+
+        /* TABS - Updated to match your reference */
+        .search-tabs {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid #e9ecef;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .tab-button {
+            background: none;
+            border: none;
+            padding: 1rem 1.5rem;
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            color: #6c757d;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            white-space: nowrap;
+            border-radius: 6px 6px 0 0;
+        }
+
+        .tab-button.active {
+            color: #007bff;
+            border-bottom-color: #007bff;
+        }
+
+        .tab-button:hover {
+            color: #007bff;
+        }
+
+        /* PANELS - Updated layout */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            align-items: start;
+        }
+
+        .search-panel,
+        .controls-panel {
+            background: #ffffff;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e9ecef;
+        }
+
+        .search-panel h3,
+        .controls-panel h3 {
+            font-size: 1.25rem;
+            color: #495057;
+            margin-top: 0;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid #dee2e6;
+            padding-bottom: 0.75rem;
+        }
+
+        /* ACTION BUTTONS */
+        .action-buttons-container {
+            margin-bottom: 1.5rem;
+        }
+
+        .action-buttons-container label {
+            font-weight: 500;
+            color: #495057;
+            display: block;
+            margin-bottom: 0.75rem;
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .action-button {
+            background-color: #e9ecef;
+            color: #495057;
+            border: 1px solid #ced4da;
+            padding: 0.6rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .action-button:hover {
+            background-color: #dee2e6;
+            border-color: #b3b9c0;
+        }
+
+        /* IMAGE UPLOAD SECTION */
+        .image-upload-section {
+            margin-bottom: 2rem;
+        }
+
+        .image-upload-section label {
+            font-weight: 500;
+            color: #495057;
+            display: block;
+            margin-bottom: 0.75rem;
+        }
+
+        .drop-zone {
+            border: 2px dashed #ced4da;
+            border-radius: 8px;
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background-color: #f8f9fa;
+        }
+
+        .drop-zone:hover,
+        .drop-zone.drag-over {
+            border-color: #007bff;
+            background-color: #e7f3ff;
+        }
+
+        .drop-zone-content svg {
+            margin-bottom: 1rem;
+        }
+
+        .drop-zone-content p {
+            margin: 0;
+            color: #6c757d;
+            font-size: 1rem;
+        }
+
+        .drop-zone-content p:first-of-type {
+            margin-bottom: 0.5rem;
+        }
+
+        .drop-zone-content p:last-of-type {
+            color: #adb5bd;
+            font-size: 0.875rem;
+        }
+
+        /* IMAGE PREVIEW - Fixed positioning */
+        #keyword-image-preview {
+            margin-top: 1rem;
+            text-align: center;
+        }
+
+        #keyword-preview-img {
+            max-width: 150px;
+            max-height: 150px;
+            object-fit: cover;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            border: 2px solid #e9ecef;
+        }
+
+        /* CONTROLS PANEL */
+        .controls-panel {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .search-controls {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .slider-container {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .slider-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .slider-container label {
+            font-weight: 500;
+            color: #495057;
+        }
+
+        .slider-value {
+            font-weight: 600;
+            color: #007bff;
+            min-width: 45px;
+            text-align: right;
+        }
+
+        input[type="range"] {
+            flex-grow: 1;
+        }
+
+        .search-button-wrapper {
+            margin-top: auto;
+            padding-top: 1.5rem;
+        }
+
+        #image-search-button1 {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #fff;
+            background-color: #007bff;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        #image-search-button1:hover {
+            background-color: #0056b3;
+        }
+
+        #image-search-button1:active {
+            transform: scale(0.98);
+        }
+
+        #image-search-button1:disabled {
+            background-color: #6c757d;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* CURRENT QUERY */
+        .current-query {
+            padding: 0.75rem;
+            background-color: #e7f3ff;
+            border: 1px solid #b3d9ff;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            color: #0066cc;
+            margin-bottom: 1rem;
+        }
+
+        .current-query strong {
+            color: #004499;
+        }
+
+        /* RESULTS GRID */
+        .results-grid {
+            margin-top: 3rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .category-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e9ecef;
+        }
+
+        .category-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #007bff;
+        }
+
+        .keyword-item {
+            padding: 0.75rem;
+            margin-bottom: 0.75rem;
+            background: #f8f9fa;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .keyword-name {
+            font-weight: 500;
+            color: #495057;
+        }
+
+        .match-percent {
+            background: #e9ecef;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .high-match {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .medium-match {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .low-match {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        /* MODALS */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            margin: 5% auto;
+            padding: 2rem;
+            border: none;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            position: absolute;
+            top: 1rem;
+            right: 1.5rem;
+            cursor: pointer;
+            z-index: 1001;
+        }
+
+        .close:hover,
+        .close:focus {
+            color: #000;
+            text-decoration: none;
+        }
+
+        .modal-content h3 {
+            margin-top: 0;
+            margin-bottom: 1.5rem;
+            color: #495057;
+            border-bottom: 2px solid #e9ecef;
+            padding-bottom: 0.75rem;
+        }
+
+        #modal-info {
+            margin: 0;
+            line-height: 1.6;
+        }
+
+        /* KEYWORD SELECTION STYLES */
+        .keyword-tag {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.5rem 1rem;
+            background: #e9ecef;
+            border: 2px solid #ced4da;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #495057;
+            user-select: none;
+        }
+
+        .keyword-tag:hover {
+            background: #dee2e6;
+            border-color: #007bff;
+            transform: translateY(-1px);
+        }
+
+        .keyword-tag.selected {
+            background: #007bff;
+            border-color: #0056b3;
+            color: white;
+            box-shadow: 0 2px 8px rgba(0, 123, 255, 0.3);
+        }
+
+        .keyword-tag.selected:hover {
+            background: #0056b3;
+            border-color: #004085;
+        }
+
+        /* BUTTON HOVER EFFECTS */
+        #create-prompt-btn:hover:not(:disabled) {
+            background: #218838;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+        }
+
+        #create-prompt-btn:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        #copy-prompt-btn:hover {
+            background: #0056b3;
+            transform: translateY(-1px);
+        }
+
+        #new-search-btn:hover {
+            background: #5a6268;
+            transform: translateY(-1px);
+        }
+
+        /* LOADING STATES */
+        .loading-spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #007bff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-right: 0.5rem;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* KEYWORD SUMMARY CARDS */
+        .summary-card {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e9ecef;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .summary-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+        }
+
+        .summary-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--card-color, #007bff);
+        }
+
+        .summary-card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #f1f3f4;
+        }
+
+        .summary-card-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1rem;
+            font-size: 1.5rem;
+            color: white;
+            background: var(--card-color, #007bff);
+            box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);
+        }
+
+        .summary-card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #2c3e50;
+            margin: 0;
+        }
+
+        .summary-card-content {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .summary-card-item {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 0.75rem;
+            padding: 0.5rem 0;
+            font-size: 0.9rem;
+            color: #495057;
+            line-height: 1.4;
+        }
+
+        .summary-card-item::before {
+            content: '◆';
+            color: var(--card-color, #007bff);
+            margin-right: 0.75rem;
+            font-weight: bold;
+            flex-shrink: 0;
+            margin-top: 0.1rem;
+        }
+
+        .summary-card-item:last-child {
+            margin-bottom: 0;
+        }
+
+        /* Card color variants */
+        .summary-card.customer-base {
+            --card-color: #2c5aa0;
+        }
+
+        .summary-card.innovation {
+            --card-color: #6c757d;
+        }
+
+        .summary-card.people {
+            --card-color: #20c997;
+        }
+
+        /* CATEGORY COLUMN STYLES */
+        .category-column {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 1rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+
+        .category-column:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .category-header {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .category-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, transparent, rgba(255, 255, 255, 0.1));
+            pointer-events: none;
+        }
+
+        /* Special styling for Color category */
+        .category-column[data-category*="olor"] .category-header {
+            background: #e91e63 !important;
+            box-shadow: 0 4px 15px rgba(233, 30, 99, 0.3) !important;
+        }
+
+        .category-column[data-category*="olor"] .keyword-tag {
+            border-left-color: #e91e63 !important;
+            background: linear-gradient(135deg, #fce4ec, #f8bbd9) !important;
+            color: #880e4f !important;
+        }
+
+        .category-column[data-category*="olor"] .keyword-tag.selected {
+            background: linear-gradient(135deg, #e91e63, #ad1457) !important;
+            color: white !important;
+        }
+
+        .category-column[data-category*="olor"] .keyword-tag .rank-indicator {
+            background: #e91e63 !important;
+        }
+
+        /* AI SERVICE SELECTION STYLES */
+        .ai-service-option {
+            transition: all 0.2s ease !important;
+        }
+
+        .ai-service-option:hover {
+            border-color: #007bff !important;
+            background-color: #f8f9fa !important;
+            transform: translateY(-1px);
+        }
+
+        .ai-service-option input[type="radio"]:checked+span {
+            color: #007bff;
+            font-weight: 600;
+        }
+
+        .ai-service-option:has(input[type="radio"]:checked) {
+            border-color: #007bff !important;
+            background-color: #e7f3ff !important;
+            box-shadow: 0 2px 8px rgba(0, 123, 255, 0.2);
+        }
+
+        #generate-ai-image-btn:hover:not(:disabled) {
+            background: linear-gradient(135deg, #0056b3, #004085) !important;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 123, 255, 0.4) !important;
+        }
+
+        #generate-ai-image-btn:disabled {
+            background: #6c757d !important;
+            cursor: not-allowed !important;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+
+        /* Generated images styles - MODAL VERSION */
+        .generated-images-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+
+        .generated-image-item {
+            background: white;
+            border-radius: 8px;
+            padding: 1rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .generated-image-item img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 6px;
+            margin-bottom: 0.5rem;
+        }
+
+        .generated-image-item .image-info {
+            font-size: 0.85rem;
+            color: #6c757d;
+            margin-bottom: 0.5rem;
+        }
+
+        .generated-image-item .download-btn {
+            padding: 0.5rem 1rem;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.2s ease;
+        }
+
+        .generated-image-item .download-btn:hover {
+            background: #218838;
+        }
+
+        /* Responsive grid for smaller screens */
+        @media (max-width: 768px) {
+            .generated-images-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .search-tabs {
+                flex-wrap: wrap;
+            }
+
+            .tab-button {
+                padding: 0.75rem 1rem;
+                font-size: 0.9rem;
+            }
+
+            .keyword-tag {
+                font-size: 0.8rem;
+                padding: 0.4rem 0.8rem;
+            }
+
+            #summary-cards-container {
+                grid-template-columns: 1fr;
+            }
+
+            .summary-card {
+                padding: 1.25rem;
+            }
+
+            .summary-card-icon {
+                width: 40px;
+                height: 40px;
+                font-size: 1.25rem;
+            }
+
+            /* Keywords container responsive */
+            #keywords-container {
+                grid-template-columns: 1fr !important;
+                gap: 1rem !important;
+            }
+
+            .category-column {
+                padding: 0.75rem;
+            }
+
+            .category-header {
+                font-size: 0.9rem;
+                padding: 0.6rem 0.8rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            #keywords-container {
+                gap: 0.75rem !important;
+            }
+
+            .category-column {
+                padding: 0.5rem;
+            }
+
+            .keyword-tag {
+                font-size: 0.75rem;
+                padding: 0.3rem 0.6rem;
+            }
+        }
+
+        /* Responsive modal */
+        @media (max-width: 768px) {
+            .modal-content {
+                margin: 10% auto;
+                width: 95%;
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Jewelry Keyword Search</h1>
+        <p class="subtitle">Upload an image or describe what you're looking for to find similar items from our
+            collection.</p>
+        <div class="search-tabs">
+            <a class="tab-button" href="index.html#image">🖼️ Image Search</a>
+            <a class="tab-button" href="index.html#text">🔍 Text Search</a>
+            <a class="tab-button" href="index.html#hybrid">🧬 Hybrid Search</a>
+            <a href="#" class="tab-button active">🔑 Keyword Search</a>
+            <a class="tab-button" href="ai-jewelry.html">🔍 AI Jewelry Design</a>
+            <a class="tab-button" href="apply-jewelry.html">📋 Apply Jewelry</a>
+            <a class="tab-button" href="jewelryStudio.html">💎 Jewelry Studio</a>
+            <a class="tab-button" href="history.html">📚 History</a>
+            <a class="tab-button" href="positive-negative.html">➕➖ Positive Negative</a>
+        </div>
+        <div class="main-content">
+            <div class="search-panel">
+                <h3>Keyword Search</h3>
+                <p style="font-size: 0.9rem; color: #6c757d; margin-top: -1rem; margin-bottom: 1.5rem;">
+                    Upload an image to extract keywords and find similar items based on text descriptions.
+                </p>
+                <!-- Image Upload Section -->
+                <div class="image-upload-section">
+                    <label>Upload Image for Keyword Extraction:</label>
+                    <div class="drop-zone" id="keyword-drop-zone">
+                        <div class="drop-zone-content">
+                            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#6c757d"
+                                stroke-width="2">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="7,10 12,15 17,10"></polyline>
+                                <line x1="12" y1="15" x2="12" y2="3"></line>
+                            </svg>
+                            <p>Click to upload or drag and drop your jewelry image</p>
+                            <p>PNG, JPG, JPEG up to 10MB</p>
+                        </div>
+                    </div>
+                    <input type="file" id="keyword-image-input" accept="image/*" style="display: none;">
+                    <div id="keyword-image-preview" style="display: none;">
+                        <img id="keyword-preview-img" alt="Preview">
+                    </div>
+                </div>
+            </div>
+            <div class="controls-panel">
+                <h3>Search Controls</h3>
+                <div id="current-query" class="current-query" style="display: none;">
+                    <strong>Current query:</strong> <span id="query-text"></span>
+                </div>
+                <div class="search-controls">
+                    <div class="slider-container">
+                        <label for="accuracy-slider">Search Accuracy</label>
+                        <div class="slider-wrapper">
+                            <input type="range" id="accuracy-slider" min="1" max="100" value="50">
+                            <span id="accuracy-value" class="slider-value">50%</span>
+                        </div>
+                    </div>
+                    <div class="search-button-wrapper">
+                        <button id="image-search-button1">Search by Keywords</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Keywords Selection Section -->
+        <div id="keywords-section" style="display: none; margin-top: 2rem;">
+            <div
+                style="background: white; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05); border: 1px solid #e9ecef;">
+                <div
+                    style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; border-bottom: 1px solid #dee2e6; padding-bottom: 0.75rem;">
+                    <h3 style="color: #495057; margin: 0;">
+                        📋 Select Keywords
+                    </h3>
+                    <!-- Settings Button -->
+                    <div style="position: relative;">
+                        <button id="prompt-settings-btn"
+                            style="background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 8px; padding: 0.75rem; cursor: pointer; transition: all 0.3s ease; display: flex; align-items: center; justify-content: center;">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#495057"
+                                stroke-width="2">
+                                <circle cx="12" cy="12" r="3"></circle>
+                                <path
+                                    d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1 1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z">
+                                </path>
+                            </svg>
+                        </button>
+                        <div id="prompt-settings-dropdown"
+                            style="display: none; position: absolute; top: 100%; right: 0; background: white; border: 1px solid #dee2e6; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); z-index: 1000; min-width: 200px; margin-top: 0.5rem;">
+                            <div style="padding: 1rem; border-bottom: 1px solid #e9ecef;">
+                                <h4 style="margin: 0 0 0.5rem 0; color: #495057; font-size: 1rem;">Prompt Model</h4>
+                                <p style="margin: 0; color: #6c757d; font-size: 0.85rem;">Select the AI model for prompt
+                                    generation</p>
+                            </div>
+                            <div style="padding: 0.5rem;">
+                                <label
+                                    style="display: flex; align-items: center; padding: 0.75rem; cursor: pointer; border-radius: 4px; transition: background-color 0.2s ease;">
+                                    <input type="radio" name="prompt-model" value="openai/gpt-4o-mini" checked
+                                        style="margin-right: 0.75rem;">
+                                    <div>
+                                        <div style="font-weight: 500; color: #495057;">ChatGPT</div>
+                                        <div style="font-size: 0.8rem; color: #6c757d;">GPT-4o Mini</div>
+                                    </div>
+                                </label>
+                                <label
+                                    style="display: flex; align-items: center; padding: 0.75rem; cursor: pointer; border-radius: 4px; transition: background-color 0.2s ease;">
+                                    <input type="radio" name="prompt-model" value="gemini-1.5-flash"
+                                        style="margin-right: 0.75rem;">
+                                    <div>
+                                        <div style="font-weight: 500; color: #495057;">Gemini</div>
+                                        <div style="font-size: 0.8rem; color: #6c757d;">Gemini 1.5 Flash</div>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <p style="color: #6c757d; margin-bottom: 1.5rem; font-size: 0.9rem;">
+                    Select multiple keywords to generate a custom prompt:
+                </p>
+                <div id="keywords-container" style="display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 2rem;">
+                    <!-- Keywords will be injected here -->
+                </div>
+                <div style="text-align: center; display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                    <button id="create-prompt-btn"
+                        style="padding: 0.8rem 2rem; background: #28a745; color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; font-size: 1rem;"
+                        disabled>
+                        ✨ Create Prompt
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Prompt Generation Section -->
+        <div id="prompt-section" style="display: none; margin-top: 2rem;">
+            <div
+                style="background: white; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05); border: 1px solid #e9ecef;">
+                <div
+                    style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; border-bottom: 1px solid #dee2e6; padding-bottom: 0.75rem;">
+                    <h3 style="color: #495057; margin: 0;">
+                        📝 Generated Prompt
+                    </h3>
+                    <button id="copy-prompt-btn"
+                        style="background: #007bff; color: white; border: none; border-radius: 6px; padding: 0.75rem 1.25rem; cursor: pointer; font-size: 0.85rem; transition: all 0.2s ease; white-space: nowrap;"
+                        title="Copy to clipboard">
+                        📋 Copy
+                    </button>
+                </div>
+                <textarea id="generated-prompt"
+                    style="width: 100%; min-height: 150px; padding: 1rem; border: 2px solid #e9ecef; border-radius: 8px; font-family: inherit; font-size: 0.95rem; resize: vertical; background: #ffffff;"
+                    placeholder="Generated prompt will appear here..."></textarea>
+                <div style="margin-top: 1rem; text-align: center; display: none;">
+                    <button id="new-search-btn"
+                        style="padding: 0.6rem 1.5rem; background: #6c757d; color: white; border: none; border-radius: 6px; font-weight: 500; cursor: pointer; transition: all 0.2s ease;">
+                        🔄 New Search
+                    </button>
+                </div>
+                <!-- AI Generation Options -->
+                <div id="ai-generation-section"
+                    style="margin-top: 2rem; padding-top: 2rem; border-top: 1px solid #dee2e6;">
+                    <h4 style="color: #495057; margin-bottom: 1.5rem; text-align: center;">
+                        🎨 Generate AI Images
+                    </h4>
+                    <!-- AI Service Selection -->
+                    <div style="margin-bottom: 1.5rem;">
+                        <label style="display: block; margin-bottom: 0.75rem; font-weight: 500; color: #495057;">
+                            Select AI Service:
+                        </label>
+                        <div style="display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center;">
+                            <label
+                                style="display: flex; align-items: center; cursor: pointer; padding: 0.5rem 1rem; border: 2px solid #e9ecef; border-radius: 8px; transition: all 0.2s ease;"
+                                class="ai-service-option">
+                                <input type="radio" name="ai-service" value="nanobanana" style="margin-right: 0.5rem;">
+                                <span style="font-weight: 500;">🍌 NanoBanana</span>
+                            </label>
+                            <label
+                                style="display: flex; align-items: center; cursor: pointer; padding: 0.5rem 1rem; border: 2px solid #e9ecef; border-radius: 8px; transition: all 0.2s ease;"
+                                class="ai-service-option">
+                                <input type="radio" name="ai-service" value="seedream" style="margin-right: 0.5rem;">
+                                <span style="font-weight: 500;">🌟Replicate SeeDream</span>
+                            </label>
+                            <label
+                                style="display: flex; align-items: center; cursor: pointer; padding: 0.5rem 1rem; border: 2px solid #e9ecef; border-radius: 8px; transition: all 0.2s ease;"
+                                class="ai-service-option">
+                                <input type="radio" name="ai-service" value="fal-ai" style="margin-right: 0.5rem;">
+                                <span style="font-weight: 500;">⚡ Fal-AI</span>
+                            </label>
+                            <label
+                                style="display: flex; align-items: center; cursor: pointer; padding: 0.5rem 1rem; border: 2px solid #e9ecef; border-radius: 8px; transition: all 0.2s ease;"
+                                class="ai-service-option">
+                                <input type="radio" name="ai-service" value="imagerouter-ai"
+                                    style="margin-right: 0.5rem;">
+                                <span style="font-weight: 500;">⚡ Image Router AI </span>
+                            </label>
+                            <label
+                                style="display: flex; align-items: center; cursor: pointer; padding: 0.5rem 1rem; border: 2px solid #e9ecef; border-radius: 8px; transition: all 0.2s ease;"
+                                class="ai-service-option">
+                                <input type="radio" name="ai-service" value="huggingface-ai"
+                                    style="margin-right: 0.5rem;">
+                                <span style="font-weight: 500;">⚡ Huggingface </span>
+                            </label>
+                            <label
+                                style="display: flex; align-items: center; cursor: pointer; padding: 0.5rem 1rem; border: 2px solid #e9ecef; border-radius: 8px; transition: all 0.2s ease;"
+                                class="ai-service-option">
+                                <input type="radio" name="ai-service" value="blackforest" style="margin-right: 0.5rem;">
+                                <span style="font-weight: 500;">🌲 BlackForest</span>
+                            </label>
+                            <label
+                                style="display: flex; align-items: center; cursor: pointer; padding: 0.5rem 1rem; border: 2px solid #e9ecef; border-radius: 8px; transition: all 0.2s ease;"
+                                class="ai-service-option">
+                                <input type="radio" name="ai-service" value="wavespeed" style="margin-right: 0.5rem;">
+                                <span style="font-weight: 500;">🌊 WaveSpeed</span>
+                            </label>
+                        </div>
+                    </div>
+                    <!-- Additional AI Services Checkboxes -->
+                    <div id="additional-ai-services" style="margin-bottom: 1.5rem; display: none;">
+                        <label style="display: block; margin-bottom: 0.75rem; font-weight: 500; color: #495057;">
+                            Additional AI Services (Select Multiple):
+                        </label>
+                        <div style="display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center;">
+                            <label
+                                style="display: flex; align-items: center; cursor: pointer; padding: 0.5rem 1rem; border: 2px solid #e9ecef; border-radius: 8px; transition: all 0.2s ease;"
+                                class="additional-ai-service-option">
+                                <input type="checkbox" name="additional-ai-service"
+                                    value="black-forest-labs/flux-kontext-pro" style="margin-right: 0.5rem;">
+                                <span style="font-weight: 500;">🚀 Flux Kontext Pro</span>
+                            </label>
+                            <label
+                                style="display: flex; align-items: center; cursor: pointer; padding: 0.5rem 1rem; border: 2px solid #e9ecef; border-radius: 8px; transition: all 0.2s ease;"
+                                class="additional-ai-service-option">
+                                <input type="checkbox" name="additional-ai-service"
+                                    value="ideogram-ai/ideogram-v2-turbo" style="margin-right: 0.5rem;">
+                                <span style="font-weight: 500;">🎨 Ideogram V2 Turbo</span>
+                            </label>
+                            <label
+                                style="display: flex; align-items: center; cursor: pointer; padding: 0.5rem 1rem; border: 2px solid #e9ecef; border-radius: 8px; transition: all 0.2s ease;"
+                                class="additional-ai-service-option">
+                                <input type="checkbox" name="additional-ai-service" value="black-forest-labs/flux-dev"
+                                    style="margin-right: 0.5rem;">
+                                <span style="font-weight: 500;">⚡ Flux Dev</span>
+                            </label>
+                            <label
+                                style="display: flex; align-items: center; cursor: pointer; padding: 0.5rem 1rem; border: 2px solid #e9ecef; border-radius: 8px; transition: all 0.2s ease;"
+                                class="additional-ai-service-option">
+                                <input type="checkbox" name="additional-ai-service" value="bytedance/seedream-4"
+                                    style="margin-right: 0.5rem;">
+                                <span style="font-weight: 500;">🌟 SeeDream 4</span>
+                            </label>
+                        </div>
+                    </div>
+                    <!-- BlackForest Model Selection -->
+                    <div id="blackforest-models" style="display: none; margin-bottom: 1.5rem;">
+                        <label style="display: block; margin-bottom: 0.75rem; font-weight: 500; color: #495057;">
+                            Select BlackForest Flux Model(s):
+                        </label>
+                        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem;">
+                            <label
+                                style="display: flex; align-items: center; cursor: pointer; padding: 0.75rem; border: 2px solid #e9ecef; border-radius: 8px; transition: all 0.2s ease;"
+                                class="blackforest-model-option">
+                                <input type="checkbox" name="blackforest-model" value="flux-pro"
+                                    style="margin-right: 0.5rem;">
+                                <span style="font-weight: 500;">🚀 Flux Pro</span>
+                            </label>
+                            <label
+                                style="display: flex; align-items: center; cursor: pointer; padding: 0.75rem; border: 2px solid #e9ecef; border-radius: 8px; transition: all 0.2s ease;"
+                                class="blackforest-model-option">
+                                <input type="checkbox" name="blackforest-model" value="flux-pro-1.1"
+                                    style="margin-right: 0.5rem;">
+                                <span style="font-weight: 500;">⚡ Flux Pro 1.1</span>
+                            </label>
+                            <label
+                                style="display: flex; align-items: center; cursor: pointer; padding: 0.75rem; border: 2px solid #e9ecef; border-radius: 8px; transition: all 0.2s ease;"
+                                class="blackforest-model-option">
+                                <input type="checkbox" name="blackforest-model" value="flux-dev"
+                                    style="margin-right: 0.5rem;">
+                                <span style="font-weight: 500;">🔧 Flux Dev</span>
+                            </label>
+                            <label
+                                style="display: flex; align-items: center; cursor: pointer; padding: 0.75rem; border: 2px solid #e9ecef; border-radius: 8px; transition: all 0.2s ease;"
+                                class="blackforest-model-option">
+                                <input type="checkbox" name="blackforest-model" value="flux-pro-1.1-ultra"
+                                    style="margin-right: 0.5rem;">
+                                <span style="font-weight: 500;">💎 Flux Pro 1.1 Ultra</span>
+                            </label>
+                            <label
+                                style="display: flex; align-items: center; cursor: pointer; padding: 0.75rem; border: 2px solid #e9ecef; border-radius: 8px; transition: all 0.2s ease;"
+                                class="blackforest-model-option">
+                                <input type="checkbox" name="blackforest-model" value="flux-pro-1.1-kontext"
+                                    style="margin-right: 0.5rem;">
+                                <span style="font-weight: 500;">🎯 Flux Pro 1.1 Kontext</span>
+                            </label>
+                            <label
+                                style="display: flex; align-items: center; cursor: pointer; padding: 0.75rem; border: 2px solid #e9ecef; border-radius: 8px; transition: all 0.2s ease;"
+                                class="blackforest-model-option">
+                                <input type="checkbox" name="blackforest-model" value="flux-max-kontext"
+                                    style="margin-right: 0.5rem;">
+                                <span style="font-weight: 500;">🔥 Flux Max Kontext</span>
+                            </label>
+                        </div>
+                    </div>
+                    <!-- WaveSpeed Model Selection -->
+                    <div id="wavespeed-models" style="display: none; margin-bottom: 1.5rem;">
+                        <label style="display: block; margin-bottom: 0.75rem; font-weight: 500; color: #495057;">
+                            Select WaveSpeed Model(s):
+                        </label>
+                        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem;">
+                            <label
+                                style="display: flex; align-items: center; cursor: pointer; padding: 0.75rem; border: 2px solid #e9ecef; border-radius: 8px; transition: all 0.2s ease;"
+                                class="wavespeed-model-option">
+                                <input type="checkbox" name="wavespeed-model" value="wavespeed-ai/flux-dev-lora-ultra-fast"
+                                    style="margin-right: 0.5rem;">
+                                <span style="font-weight: 500;">⚡ Flux Dev LoRA Ultra Fast</span>
+                            </label>
+                            <label
+                                style="display: flex; align-items: center; cursor: pointer; padding: 0.75rem; border: 2px solid #e9ecef; border-radius: 8px; transition: all 0.2s ease;"
+                                class="wavespeed-model-option">
+                                <input type="checkbox" name="wavespeed-model" value="bytedance/dreamina-v3.1/text-to-image"
+                                    style="margin-right: 0.5rem;">
+                                <span style="font-weight: 500;">🌟 Dreamina V3.1</span>
+                            </label>
+                            <label
+                                style="display: flex; align-items: center; cursor: pointer; padding: 0.75rem; border: 2px solid #e9ecef; border-radius: 8px; transition: all 0.2s ease;"
+                                class="wavespeed-model-option">
+                                <input type="checkbox" name="wavespeed-model" value="wavespeed-ai/wan-2.2/text-to-image-lora"
+                                    style="margin-right: 0.5rem;">
+                                <span style="font-weight: 500;">🎨 WAN 2.2 LoRA</span>
+                            </label>
+                            <label
+                                style="display: flex; align-items: center; cursor: pointer; padding: 0.75rem; border: 2px solid #e9ecef; border-radius: 8px; transition: all 0.2s ease;"
+                                class="wavespeed-model-option">
+                                <input type="checkbox" name="wavespeed-model" value="wavespeed-ai/flux-kontext-max/text-to-image"
+                                    style="margin-right: 0.5rem;">
+                                <span style="font-weight: 500;">🔥 Flux Kontext Max</span>
+                            </label>
+                            <label
+                                style="display: flex; align-items: center; cursor: pointer; padding: 0.75rem; border: 2px solid #e9ecef; border-radius: 8px; transition: all 0.2s ease;"
+                                class="wavespeed-model-option">
+                                <input type="checkbox" name="wavespeed-model" value="wavespeed-ai/flux-kontext-pro/text-to-image"
+                                    style="margin-right: 0.5rem;">
+                                <span style="font-weight: 500;">💎 Flux Kontext Pro</span>
+                            </label>
+                        </div>
+                    </div>
+                    <!-- Fal-AI Model Selection -->
+                    <div id="fal-ai-models" style="display: none; margin-bottom: 1.5rem;">
+                        <label style="display: block; margin-bottom: 0.75rem; font-weight: 500; color: #495057;">
+                            Select Fal-AI Model(s):
+                        </label>
+                        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem;">
+                            <label
+                                style="display: flex; align-items: center; cursor: pointer; padding: 0.75rem; border: 2px solid #e9ecef; border-radius: 8px; transition: all 0.2s ease;"
+                                class="fal-ai-model-option">
+                                <input type="checkbox" name="fal-ai-model"
+                                    value="fal-ai/bytedance/seedream/v4/text-to-image"
+                                    style="margin-right: 0.75rem; transform: scale(1.2);">
+                                <span style="font-weight: 500;">🌱 SeeDream V4</span>
+                            </label>
+                            <label
+                                style="display: flex; align-items: center; cursor: pointer; padding: 0.75rem; border: 2px solid #e9ecef; border-radius: 8px; transition: all 0.2s ease;"
+                                class="fal-ai-model-option">
+                                <input type="checkbox" name="fal-ai-model" value="fal-ai/flux/dev"
+                                    style="margin-right: 0.75rem; transform: scale(1.2);">
+                                <span style="font-weight: 500;">⚡ Flux Dev</span>
+                            </label>
+                            <label
+                                style="display: flex; align-items: center; cursor: pointer; padding: 0.75rem; border: 2px solid #e9ecef; border-radius: 8px; transition: all 0.2s ease;"
+                                class="fal-ai-model-option">
+                                <input type="checkbox" name="fal-ai-model" value="fal-ai/flux-pro"
+                                    style="margin-right: 0.75rem; transform: scale(1.2);">
+                                <span style="font-weight: 500;">🚀 Flux Pro</span>
+                            </label>
+                            <label
+                                style="display: flex; align-items: center; cursor: pointer; padding: 0.75rem; border: 2px solid #e9ecef; border-radius: 8px; transition: all 0.2s ease;"
+                                class="fal-ai-model-option">
+                                <input type="checkbox" name="fal-ai-model" value="fal-ai/recraft/v3/text-to-image"
+                                    style="margin-right: 0.75rem; transform: scale(1.2);">
+                                <span style="font-weight: 500;">🎨 Recraft V3</span>
+                            </label>
+                            <label
+                                style="display: flex; align-items: center; cursor: pointer; padding: 0.75rem; border: 2px solid #e9ecef; border-radius: 8px; transition: all 0.2s ease;"
+                                class="fal-ai-model-option">
+                                <input type="checkbox" name="fal-ai-model" value="fal-ai/hidream-i1-full"
+                                    style="margin-right: 0.75rem; transform: scale(1.2);">
+                                <span style="font-weight: 500;">💎 HiDream I1 Full</span>
+                            </label>
+                            <label
+                                style="display: flex; align-items: center; cursor: pointer; padding: 0.75rem; border: 2px solid #e9ecef; border-radius: 8px; transition: all 0.2s ease;"
+                                class="fal-ai-model-option">
+                                <input type="checkbox" name="fal-ai-model" value="fal-ai/flux-general"
+                                    style="margin-right: 0.75rem; transform: scale(1.2);">
+                                <span style="font-weight: 500;">⚡ Flux General</span>
+                            </label>
+                            <label
+                                style="display: flex; align-items: center; cursor: pointer; padding: 0.75rem; border: 2px solid #e9ecef; border-radius: 8px; transition: all 0.2s ease;"
+                                class="fal-ai-model-option">
+                                <input type="checkbox" name="fal-ai-model" value="fal-ai/flux-lora"
+                                    style="margin-right: 0.75rem; transform: scale(1.2);">
+                                <span style="font-weight: 500;">🔧 Flux LoRA</span>
+                            </label>
+                            <label
+                                style="display: flex; align-items: center; cursor: pointer; padding: 0.75rem; border: 2px solid #e9ecef; border-radius: 8px; transition: all 0.2s ease;"
+                                class="fal-ai-model-option">
+                                <input type="checkbox" name="fal-ai-model"
+                                    value="fal-ai/hunyuan-image/v2.1/text-to-image"
+                                    style="margin-right: 0.75rem; transform: scale(1.2);">
+                                <span style="font-weight: 500;">🐉 Hunyuan V2.1</span>
+                            </label>
+                            <label
+                                style="display: flex; align-items: center; cursor: pointer; padding: 0.75rem; border: 2px solid #e9ecef; border-radius: 8px; transition: all 0.2s ease;"
+                                class="fal-ai-model-option">
+                                <input type="checkbox" name="fal-ai-model" value="fal-ai/flux-krea-lora"
+                                    style="margin-right: 0.75rem; transform: scale(1.2);">
+                                <span style="font-weight: 500;">🎭 Flux Krea LoRA</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div id="imagerouter-ai-models" style="display: none; margin-bottom: 1.5rem;">
+                        <label style="display: block; margin-bottom: 0.75rem; font-weight: 500; color: #495057;">
+                            Select Image Router AI Model(s):
+                        </label>
+                        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem;">
+                            <label
+                                style="display: flex; align-items: center; cursor: pointer; padding: 0.75rem; border: 2px solid #e9ecef; border-radius: 8px; transition: all 0.2s ease;"
+                                class="imagerouter-ai-model-option">
+                                <input type="checkbox" name="imagerouter-ai-model" value="bytedance/seedream-4"
+                                    style="margin-right: 0.75rem; transform: scale(1.2);">
+                                <span style="font-weight: 500;">🌙 Seedream 4</span>
+                            </label>
+                            <label
+                                style="display: flex; align-items: center; cursor: pointer; padding: 0.75rem; border: 2px solid #e9ecef; border-radius: 8px; transition: all 0.2s ease;"
+                                class="imagerouter-ai-model-option">
+                                <input type="checkbox" name="imagerouter-ai-model" value="qwen/qwen-image"
+                                    style="margin-right: 0.75rem; transform: scale(1.2);">
+                                <span style="font-weight: 500;">🔮 Qwen Image</span>
+                            </label>
+                            <label
+                                style="display: flex; align-items: center; cursor: pointer; padding: 0.75rem; border: 2px solid #e9ecef; border-radius: 8px; transition: all 0.2s ease;"
+                                class="imagerouter-ai-model-option">
+                                <input type="checkbox" name="imagerouter-ai-model" value="bytedance/dreamina-3.1"
+                                    style="margin-right: 0.75rem; transform: scale(1.2);">
+                                <span style="font-weight: 500;">🎨 Dreamina 3.1</span>
+                            </label>
+                            <label
+                                style="display: flex; align-items: center; cursor: pointer; padding: 0.75rem; border: 2px solid #e9ecef; border-radius: 8px; transition: all 0.2s ease;"
+                                class="imagerouter-ai-model-option">
+                                <input type="checkbox" name="imagerouter-ai-model"
+                                    value="black-forest-labs/flux-kontext-dev"
+                                    style="margin-right: 0.75rem; transform: scale(1.2);">
+                                <span style="font-weight: 500;">⚡ Flux Kontext</span>
+                            </label>
+                            <label
+                                style="display: flex; align-items: center; cursor: pointer; padding: 0.75rem; border: 2px solid #e9ecef; border-radius: 8px; transition: all 0.2s ease;"
+                                class="imagerouter-ai-model-option">
+                                <input type="checkbox" name="imagerouter-ai-model" value="openai/gpt-image-1"
+                                    style="margin-right: 0.75rem; transform: scale(1.2);">
+                                <span style="font-weight: 500;">🤖 GPT Image 1</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div id="huggingface-ai-models" style="display: none; margin-bottom: 1.5rem;">
+                        <label style="display: block; margin-bottom: 0.75rem; font-weight: 500; color: #495057;">
+                            Select Huggingface AI Model(s):
+                        </label>
+                        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem;">
+                            <label
+                                style="display: flex; align-items: center; cursor: pointer; padding: 0.75rem; border: 2px solid #e9ecef; border-radius: 8px; transition: all 0.2s ease;"
+                                class="huggingface-ai-model-option">
+                                <input type="checkbox" name="huggingface-ai-model" value="black-forest-labs/FLUX.1-dev"
+                                    style="margin-right: 0.75rem; transform: scale(1.2);">
+                                <span style="font-weight: 500;">⚡ Flux Dev</span>
+                            </label>
+                            <label
+                                style="display: flex; align-items: center; cursor: pointer; padding: 0.75rem; border: 2px solid #e9ecef; border-radius: 8px; transition: all 0.2s ease;"
+                                class="huggingface-ai-model-option">
+                                <input type="checkbox" name="huggingface-ai-model"
+                                    value="stabilityai/stable-diffusion-xl-base-1.0"
+                                    style="margin-right: 0.75rem; transform: scale(1.2);">
+                                <span style="font-weight: 500;">🚀 SDXL Base</span>
+                            </label>
+                            <label
+                                style="display: flex; align-items: center; cursor: pointer; padding: 0.75rem; border: 2px solid #e9ecef; border-radius: 8px; transition: all 0.2s ease;"
+                                class="huggingface-ai-model-option">
+                                <input type="checkbox" name="huggingface-ai-model"
+                                    value="black-forest-labs/FLUX.1-schnell"
+                                    style="margin-right: 0.75rem; transform: scale(1.2);">
+                                <span style="font-weight: 500;">🎨 Flux Schnell</span>
+                            </label>
+                            <label
+                                style="display: flex; align-items: center; cursor: pointer; padding: 0.75rem; border: 2px solid #e9ecef; border-radius: 8px; transition: all 0.2s ease;"
+                                class="huggingface-ai-model-option">
+                                <input type="checkbox" name="huggingface-ai-model"
+                                    value="stabilityai/stable-diffusion-3-medium-diffusers"
+                                    style="margin-right: 0.75rem; transform: scale(1.2);">
+                                <span style="font-weight: 500;">🎭 SD3 Medium</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Generate Button -->
+                    <div style="text-align: center;">
+                        <button id="generate-ai-image-btn"
+                            style="padding: 1rem 2rem; background: linear-gradient(135deg, #007bff, #0056b3); color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; font-size: 1rem; box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);"
+                            disabled>
+                            🎨 Generate AI Image
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- AI Generation Results Section (HIDDEN - now using modal) -->
+        <div id="ai-generation-results" style="display: none; margin-top: 2rem;">
+            <h3>🎨 Generated Images</h3>
+            <div id="generated-images-container" class="generated-images-grid">
+                <!-- Generated images will be displayed here -->
+            </div>
+        </div>
+        <div id="results-container" class="results-grid">
+            <!-- Results will be injected here -->
+        </div>
+    </div>
+    <!-- EXISTING IMAGE MODAL -->
+    <div id="image-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" id="modal-close-btn">&times;</span>
+            <h3>Image Viewer</h3>
+            <p id="modal-info"></p>
+        </div>
+    </div>
+    <!-- NEW GENERATED IMAGES MODAL -->
+    <div id="generated-images-modal" class="modal">
+        <div class="modal-content" style="max-width: 1200px; width: 90%; max-height: 90vh; overflow-y: auto;">
+            <span class="close" id="generated-images-modal-close">&times;</span>
+            <h3>🎨 Your Generated Images</h3>
+            <div id="modal-generated-images-container" class="generated-images-grid">
+                <!-- Generated images will be displayed here -->
+            </div>
+        </div>
+    </div>
+    <script src="config.js"></script>
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // DOM elements
+            const keywordDropZone = document.getElementById('keyword-drop-zone');
+            const keywordImageInput = document.getElementById('keyword-image-input');
+            const keywordImagePreview = document.getElementById('keyword-image-preview');
+            const keywordPreviewImg = document.getElementById('keyword-preview-img');
+            const searchButton = document.getElementById('image-search-button1');
+            const accuracySlider = document.getElementById('accuracy-slider');
+            const accuracyValue = document.getElementById('accuracy-value');
+            // New elements for keyword functionality
+            const keywordsSection = document.getElementById('keywords-section');
+            const keywordsContainer = document.getElementById('keywords-container');
+            const createPromptBtn = document.getElementById('create-prompt-btn');
+            const promptSection = document.getElementById('prompt-section');
+            const generatedPrompt = document.getElementById('generated-prompt');
+            const copyPromptBtn = document.getElementById('copy-prompt-btn');
+            const newSearchBtn = document.getElementById('new-search-btn');
+
+            // Settings elements for prompt generation
+            const promptSettingsBtn = document.getElementById('prompt-settings-btn');
+            const promptSettingsDropdown = document.getElementById('prompt-settings-dropdown');
+            const promptModelRadios = document.querySelectorAll('input[name="prompt-model"]');
+            // AI Generation elements
+            const aiServiceOptions = document.querySelectorAll('input[name="ai-service"]');
+            const falAiModelsSection = document.getElementById('fal-ai-models');
+            const ImageRouterAiModelsSection = document.getElementById('imagerouter-ai-models');
+
+            const HuggingfaceAiModelsSection = document.getElementById('huggingface-ai-models');
+            const falAiModelCheckboxes = document.querySelectorAll('input[name="fal-ai-model"]');
+            const ImageRouterAiModelCheckboxes = document.querySelectorAll('input[name="imagerouter-ai-model"]');
+            const huggingfaceAiModelCheckboxes = document.querySelectorAll('input[name="huggingface-ai-model"]');
+            const generateAiImageBtn = document.getElementById('generate-ai-image-btn');
+            const aiGenerationResults = document.getElementById('ai-generation-results');
+            const generatedImagesContainer = document.getElementById('generated-images-container');
+            // Modal elements
+            const generatedImagesModal = document.getElementById('generated-images-modal');
+            const modalGeneratedImagesContainer = document.getElementById('modal-generated-images-container');
+            const generatedImagesModalClose = document.getElementById('generated-images-modal-close');
+            console.log('🌊 Modal elements found:', {
+                modal: generatedImagesModal,
+                container: modalGeneratedImagesContainer,
+                close: generatedImagesModalClose
+            });
+            // State management
+            let uploadedImageFile = null;
+            let selectedKeywords = new Set();
+            let extractedKeywords = [];
+            let rawApiResponse = null;
+            let selectedPromptModel = localStorage.getItem('selectedPromptModel') || 'openai/gpt-4o-mini';
+            // Update accuracy slider display
+            accuracySlider.addEventListener('input', (e) => {
+                accuracyValue.textContent = e.target.value + '%';
+            });
+            // File upload handling
+            function setupFileUpload() {
+                // Improved click handler to prevent double-triggering
+                keywordDropZone.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    // Clear any previous value to ensure change event fires
+                    keywordImageInput.value = '';
+                    setTimeout(() => {
+                        keywordImageInput.click();
+                    }, 10);
+                });
+                keywordImageInput.addEventListener('change', handleFileSelect);
+                keywordDropZone.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    keywordDropZone.classList.add('drag-over');
+                });
+                keywordDropZone.addEventListener('dragleave', () => {
+                    keywordDropZone.classList.remove('drag-over');
+                });
+                keywordDropZone.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    keywordDropZone.classList.remove('drag-over');
+                    const files = e.dataTransfer.files;
+                    if (files.length > 0) {
+                        handleFile(files[0]);
+                    }
+                });
+            }
+            function handleFileSelect(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    handleFile(file);
+                }
+            }
+            function handleFile(file) {
+                if (!file || !file.type.startsWith('image/')) {
+                    alert('Please select a valid image file.');
+                    return;
+                }
+                uploadedImageFile = file;
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    keywordPreviewImg.src = e.target.result;
+                    keywordImagePreview.style.display = 'block';
+                    keywordDropZone.style.display = 'none';
+                };
+                reader.onerror = (e) => {
+                    console.error('FileReader error:', e);
+                    alert('Error reading the file. Please try again.');
+                };
+                reader.readAsDataURL(file);
+            }
+
+            window.handleKeywordFile = handleFile;
+            // Keyword extraction (first API call)
+            async function extractKeywords() {
+                if (!uploadedImageFile) {
+                    alert('Please upload an image first.');
+                    return;
+                }
+                const formData = new FormData();
+                formData.append('file', uploadedImageFile);
+                formData.append('min_percent', accuracySlider.value + '.0');
+                searchButton.innerHTML = '<div class="loading-spinner"></div>Extracting Keywords...';
+                searchButton.disabled = true;
+                try {
+                    const response = await fetch(`${window.API_BASE_URL}/search/keywords_using_image`, {
+                        method: 'POST',
+                        body: formData,
+                        headers: { 'Authorization': `Bearer ${localStorage.getItem('selectedClientToken')}` }
+                    });
+                    if (!response.ok) {
+                        throw new Error(`API Error: ${response.status} ${response.statusText}`);
+                    }
+                    const data = await response.json();
+                    rawApiResponse = data;
+                    extractedKeywords = [];
+                    if (data.categories && Array.isArray(data.categories)) {
+                        data.categories.forEach(category => {
+                            if (category.results && Array.isArray(category.results)) {
+                                category.results.forEach(result => {
+                                    extractedKeywords.push({
+                                        keyword: result.keyword,
+                                        category: result.category,
+                                        match_percent: result.match_percent,
+                                        rank: result.rank,
+                                        id: result.id
+                                    });
+                                });
+                            }
+                        });
+                    }
+                    displayKeywords(extractedKeywords);
+                    printKeywords(extractedKeywords);
+                    showNotification('Keywords extracted successfully!', 'success');
+                } catch (error) {
+                    console.error('Keyword extraction error:', error);
+                    showNotification('Error extracting keywords: ' + error.message, 'error');
+                } finally {
+                    searchButton.innerHTML = 'Search by Keywords';
+                    searchButton.disabled = false;
+                }
+            }
+            // Display keywords organized by category in grid layout
+            function displayKeywords(keywords) {
+                keywordsContainer.innerHTML = '';
+                selectedKeywords.clear();
+                const groupedByCategory = {};
+                keywords.forEach(keyword => {
+                    if (!groupedByCategory[keyword.category]) {
+                        groupedByCategory[keyword.category] = [];
+                    }
+                    groupedByCategory[keyword.category].push(keyword);
+                });
+                const sortedCategories = Object.keys(groupedByCategory).sort((a, b) => {
+                    const minRankA = Math.min(...groupedByCategory[a].map(k => k.rank));
+                    const minRankB = Math.min(...groupedByCategory[b].map(k => k.rank));
+                    return minRankA - minRankB;
+                });
+                keywordsContainer.style.cssText = `
+                    display: grid;
+                    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+                    gap: 1.5rem;
+                    margin-bottom: 2rem;
+                `;
+                sortedCategories.forEach(category => {
+                    const categoryColumn = document.createElement('div');
+                    categoryColumn.className = 'category-column';
+                    categoryColumn.dataset.category = category;
+                    categoryColumn.style.cssText = `
+                        display: flex;
+                        flex-direction: column;
+                        gap: 0.75rem;
+                    `;
+                    const categoryHeader = document.createElement('div');
+                    categoryHeader.className = 'category-header';
+                    const headerColor = getCategoryColor(category);
+                    categoryHeader.style.cssText = `
+                        padding: 0.75rem 1rem;
+                        background: ${headerColor};
+                        color: white;
+                        border-radius: 8px;
+                        font-weight: 600;
+                        font-size: 1rem;
+                        text-align: center;
+                        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+                        margin-bottom: 0.5rem;
+                        cursor: pointer;
+                        transition: all 0.3s ease;
+                    `;
+                    categoryHeader.innerHTML = `📂 ${category}`;
+                    categoryHeader.addEventListener('click', () => toggleCategoryVisibility(category));
+                    categoryColumn.appendChild(categoryHeader);
+                    const categoryKeywords = groupedByCategory[category].sort((a, b) => a.rank - b.rank);
+                    categoryKeywords.forEach((keywordObj) => {
+                        const keywordTag = document.createElement('div');
+                        keywordTag.className = 'keyword-tag';
+                        keywordTag.dataset.keyword = keywordObj.keyword;
+                        const displayText = `${keywordObj.keyword} (${keywordObj.match_percent}%)`;
+                        keywordTag.textContent = displayText;
+                        keywordTag.style.borderLeft = `4px solid ${getCategoryColor(keywordObj.category)}`;
+                        keywordTag.addEventListener('click', () => toggleKeyword(keywordTag, keywordObj.keyword));
+                        categoryColumn.appendChild(keywordTag);
+                    });
+                    keywordsContainer.appendChild(categoryColumn);
+                });
+                keywordsSection.style.display = 'block';
+                updateCreatePromptButton();
+            }
+
+            function getCategoryColor(category) {
+                const colors = {
+                    'Ornament': '#6f42c1', 'Necklace Type': '#007bff', 'Finish': '#17a2b8',
+                    'Price': '#20c997', 'Fitting': '#28a745', 'Type': '#ffc107',
+                    'Earring Type': '#fd7e14', 'Style': '#dc3545', 'Size': '#6c757d',
+                    'Feature': '#e83e8c', 'Ring Type': '#007bff', 'Occasion': '#6f42c1',
+                    'Color': '#E83E8C', 'Gender': '#343a40'
+                };
+                return colors[category] || '#6c757d';
+            }
+
+            function printKeywords(keywords) {
+                console.log('=== EXTRACTED KEYWORDS ===');
+                console.log(`Total keywords: ${keywords.length}`);
+                const groupedByCategory = {};
+                keywords.forEach(keyword => {
+                    if (!groupedByCategory[keyword.category]) groupedByCategory[keyword.category] = [];
+                    groupedByCategory[keyword.category].push(keyword);
+                });
+                Object.keys(groupedByCategory).forEach(category => {
+                    console.log(`📂 ${category}:`);
+                    groupedByCategory[category].forEach(keyword => {
+                        console.log(`  ${keyword.rank}. ${keyword.keyword} (${keyword.match_percent}%)`);
+                    });
+                });
+            }
+
+            function toggleKeyword(element, keyword) {
+                if (selectedKeywords.has(keyword)) {
+                    selectedKeywords.delete(keyword);
+                    element.classList.remove('selected');
+                } else {
+                    selectedKeywords.add(keyword);
+                    element.classList.add('selected');
+                }
+                updateCreatePromptButton();
+            }
+
+            function updateCreatePromptButton() {
+                createPromptBtn.disabled = selectedKeywords.size === 0;
+            }
+
+            function toggleCategoryVisibility(category) {
+                const allColumns = document.querySelectorAll('.category-column');
+                allColumns.forEach(column => {
+                    column.style.display = (column.dataset.category === category) ? 'flex' : 'none';
+                });
+            }
+            
+            async function generatePrompt() {
+                if (selectedKeywords.size === 0) {
+                    alert('Please select at least one keyword.');
+                    return;
+                }
+                const keywordsArray = Array.from(selectedKeywords);
+                const requestBody = { keywords: keywordsArray, model: selectedPromptModel };
+                createPromptBtn.innerHTML = '<div class="loading-spinner"></div>Creating Prompt...';
+                createPromptBtn.disabled = true;
+                try {
+                    const response = await fetch(`${window.API_BASE_URL}/ai/simple_prompt`, {
+                        method: 'POST',
+                        headers: { 
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${localStorage.getItem('selectedClientToken')}`
+                         },
+                        body: JSON.stringify(requestBody),
+
+                    });
+                    if (!response.ok) throw new Error(`API Error: ${response.status}`);
+                    const data = await response.json();
+                    let prompt = 'No prompt generated';
+                    if (data.response) {
+                        const responseText = data.response;
+                        const promptMatch = responseText.match(/"([^"]+)"/);
+                        if (promptMatch && promptMatch[1]) {
+                            prompt = promptMatch[1];
+                        } else {
+                            const colonIndex = responseText.indexOf(':');
+                            if (colonIndex !== -1) {
+                                prompt = responseText.substring(colonIndex + 1).trim().replace(/^["']|["']$/g, '').trim();
+                            } else {
+                                prompt = responseText.trim();
+                            }
+                        }
+                    } else {
+                        prompt = data.prompt || 'No prompt generated';
+                    }
+                    generatedPrompt.value = prompt;
+                    promptSection.style.display = 'block';
+                    updateGenerateButtonState();
+                    promptSection.scrollIntoView({ behavior: 'smooth' });
+                    showNotification('Prompt generated successfully!', 'success');
+                } catch (error) {
+                    console.error('Prompt generation error:', error);
+                    showNotification('Error generating prompt: ' + error.message, 'error');
+                } finally {
+                    createPromptBtn.innerHTML = '✨ Create Prompt';
+                    createPromptBtn.disabled = selectedKeywords.size === 0;
+                }
+            }
+
+            async function copyPrompt() {
+                try {
+                    await navigator.clipboard.writeText(generatedPrompt.value);
+                    copyPromptBtn.innerHTML = '✅ Copied!';
+                    showNotification('Prompt copied to clipboard!', 'success');
+                    setTimeout(() => { copyPromptBtn.innerHTML = '📋 Copy'; }, 2000);
+                } catch (error) {
+                    showNotification('Failed to copy prompt', 'error');
+                }
+            }
+
+            function setupAiServiceHandling() {
+                aiServiceOptions.forEach(option => {
+                    option.addEventListener('change', (e) => {
+                        const selectedService = e.target.value;
+                        falAiModelsSection.style.display = selectedService === 'fal-ai' ? 'block' : 'none';
+                        ImageRouterAiModelsSection.style.display = selectedService === 'imagerouter-ai' ? 'block' : 'none';
+                        HuggingfaceAiModelsSection.style.display = selectedService === 'huggingface-ai' ? 'block' : 'none';
+                        document.getElementById('blackforest-models').style.display = selectedService === 'blackforest' ? 'block' : 'none';
+                        document.getElementById('wavespeed-models').style.display = selectedService === 'wavespeed' ? 'block' : 'none';
+                        updateGenerateButtonState();
+                    });
+                });
+                [...falAiModelCheckboxes, ...ImageRouterAiModelCheckboxes, ...huggingfaceAiModelCheckboxes, ...document.querySelectorAll('input[name="blackforest-model"], input[name="wavespeed-model"]')].forEach(checkbox => {
+                    checkbox.addEventListener('change', updateGenerateButtonState);
+                });
+            }
+
+            function getSelectedModels(name) {
+                return Array.from(document.querySelectorAll(`input[name="${name}"]:checked`)).map(cb => cb.value);
+            }
+
+            function updateGenerateButtonState() {
+                const selectedService = document.querySelector('input[name="ai-service"]:checked');
+                const hasPrompt = generatedPrompt.value.trim().length > 0;
+                let canGenerate = false;
+                if (selectedService && hasPrompt) {
+                    const serviceValue = selectedService.value;
+                    if (serviceValue === 'fal-ai') canGenerate = getSelectedModels('fal-ai-model').length > 0;
+                    else if (serviceValue === 'imagerouter-ai') canGenerate = getSelectedModels('imagerouter-ai-model').length > 0;
+                    else if (serviceValue === 'huggingface-ai') canGenerate = getSelectedModels('huggingface-ai-model').length > 0;
+                    else if (serviceValue === 'blackforest') canGenerate = getSelectedModels('blackforest-model').length > 0;
+                    else if (serviceValue === 'wavespeed') canGenerate = getSelectedModels('wavespeed-model').length > 0;
+                    else canGenerate = true;
+                }
+                generateAiImageBtn.disabled = !canGenerate;
+            }
+            
+            async function generateAiImages() {
+                const selectedService = document.querySelector('input[name="ai-service"]:checked');
+                if (!selectedService) { showNotification('Please select an AI service.', 'error'); return; }
+                const prompt = generatedPrompt.value.trim();
+                if (!prompt) { showNotification('Please generate a prompt first.', 'error'); return; }
+
+                generateAiImageBtn.innerHTML = '<div class="loading-spinner"></div>Generating...';
+                generateAiImageBtn.disabled = true;
+
+                let endpoint = '';
+                let requestBody = new FormData();
+                requestBody.append('prompt', prompt);
+                const serviceValue = selectedService.value;
+                let modelNames = [];
+
+                switch (serviceValue) {
+                    case 'fal-ai': endpoint = '/fal-ai-v4'; modelNames = getSelectedModels('fal-ai-model'); break;
+                    case 'imagerouter-ai': endpoint = '/imagerouter-v4'; modelNames = getSelectedModels('imagerouter-ai-model'); break;
+                    case 'huggingface-ai': endpoint = '/huggingface-v4'; modelNames = getSelectedModels('huggingface-ai-model'); break;
+                    case 'blackforest': endpoint = '/blackforest-v4'; modelNames = getSelectedModels('blackforest-model'); break;
+                    case 'wavespeed': endpoint = '/wavespeed-v4'; modelNames = getSelectedModels('wavespeed-model'); break;
+                    default: endpoint = `/${serviceValue}-v4`;
+                }
+                
+                if(modelNames.length > 0) requestBody.append('model_name', modelNames.join(','));
+
+                try {
+                    const response = await fetch(`${window.API_BASE_URL}${endpoint}`, {
+                        method: 'POST',
+                        body: requestBody,
+                        headers: { 'Authorization': `Bearer ${localStorage.getItem('selectedClientToken')}` }
+                    });
+                    if (!response.ok) throw new Error(`API Error for ${serviceValue}: ${response.status}`);
+                    const data = await response.json();
+                    displayGeneratedImages([data], serviceValue);
+                    showNotification('Images generated successfully!', 'success');
+                } catch (error) {
+                    console.error('AI Generation error:', error);
+                    showNotification('Error generating images: ' + error.message, 'error');
+                } finally {
+                    generateAiImageBtn.innerHTML = '🎨 Generate AI Image';
+                    updateGenerateButtonState();
+                }
+            }
+            
+            function displayGeneratedImages(dataArray, service) {
+                modalGeneratedImagesContainer.innerHTML = '';
+                let allImages = [];
+
+                dataArray.forEach(data => {
+                    let images = [];
+                    // This block handles responses like wavespeed-v4, blackforest-v4, etc.
+                    if (data.results && Array.isArray(data.results)) {
+                        const successfulResults = data.results.filter(result => result.status === 'success' && result.image_path);
+                        images = successfulResults.map(result => {
+                            let filename = result.image_path.split('\\').pop().split('/').pop();
+                            const imageUrl = `${window.API_BASE_URL}/${result.image_url}`;
+                            return {
+                                url: imageUrl,
+                                model_name: result.model_name,
+                                filename: result.filename || filename
+                            };
+                        });
+                    } 
+                    // Add other response format handlers if needed
+                    else if (data.image_url) { // Handle single image responses
+                        images.push({ url: `${window.API_BASE_URL}/${data.image_url}`, model_name: service, filename: `${service}-image.jpg` });
+                    }
+                    allImages = allImages.concat(images);
+                });
+
+                if (allImages.length === 0) {
+                    modalGeneratedImagesContainer.innerHTML = '<p>No images were generated.</p>';
+                } else {
+                    allImages.forEach((image, index) => {
+                        const imageItem = document.createElement('div');
+                        imageItem.className = 'generated-image-item';
+                        const displayName = image.model_name ? image.model_name.split('/').pop() : service;
+                        imageItem.innerHTML = `
+                            <img src="${image.url}" alt="Generated image ${index + 1}" loading="lazy">
+                            <div class="image-info"><strong>${displayName}</strong></div>
+                            <button class="download-btn" onclick="downloadImage('${image.url}', '${image.filename}')">📥 Download</button>
+                        `;
+                        modalGeneratedImagesContainer.appendChild(imageItem);
+                    });
+                }
+                
+                generatedImagesModal.style.display = 'block';
+            }
+
+            window.downloadImage = async function (url, filename) {
+                try {
+                    const response = await fetch(url, {headers: { 'Authorization': `Bearer ${localStorage.getItem('selectedClientToken')}` }});
+                    const blob = await response.blob();
+                    const blobUrl = window.URL.createObjectURL(blob);
+                    const link = document.createElement('a');
+                    link.href = blobUrl;
+                    link.download = filename;
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    window.URL.revokeObjectURL(blobUrl);
+                    showNotification(`Downloaded: ${filename}`, 'success');
+                } catch (error) {
+                    console.error('Download failed:', error);
+                    showNotification('Download failed.', 'error');
+                }
+            };
+            
+            function showNotification(message, type = 'info') {
+                const notification = document.createElement('div');
+                notification.style.cssText = `
+                    position: fixed; top: 20px; right: 20px; padding: 1rem 1.5rem;
+                    border-radius: 8px; color: white; font-weight: 500; z-index: 10000;
+                    box-shadow: 0 4px 12px rgba(0,0,0,0.15); transform: translateX(100%);
+                    transition: transform 0.3s ease;
+                    background: ${type === 'success' ? '#28a745' : type === 'error' ? '#dc3545' : '#007bff'};
+                `;
+                notification.textContent = message;
+                document.body.appendChild(notification);
+                setTimeout(() => { notification.style.transform = 'translateX(0)'; }, 100);
+                setTimeout(() => {
+                    notification.style.transform = 'translateX(100%)';
+                    setTimeout(() => { if (notification.parentNode) notification.parentNode.removeChild(notification); }, 300);
+                }, 3000);
+            }
+
+            function initPromptSettings() {
+                promptSettingsBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    promptSettingsDropdown.style.display = promptSettingsDropdown.style.display === 'none' ? 'block' : 'none';
+                });
+                document.addEventListener('click', () => { promptSettingsDropdown.style.display = 'none'; });
+                promptModelRadios.forEach(radio => {
+                    radio.addEventListener('change', (e) => { selectedPromptModel = e.target.value; });
+                });
+            }
+
+            // Modal event listeners
+            generatedImagesModalClose.addEventListener('click', () => { generatedImagesModal.style.display = 'none'; });
+            window.addEventListener('click', (event) => {
+                if (event.target === generatedImagesModal) generatedImagesModal.style.display = 'none';
+            });
+            
+            // Initial setup calls
+            setupFileUpload();
+            setupAiServiceHandling();
+            initPromptSettings();
+            searchButton.addEventListener('click', extractKeywords);
+            createPromptBtn.addEventListener('click', generatePrompt);
+            copyPromptBtn.addEventListener('click', copyPrompt);
+            generateAiImageBtn.addEventListener('click', generateAiImages);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Jewelry Design</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="container">
+        <h1>Jewelry Image Search</h1>
+        <p class="subtitle">Upload an image or describe what you're looking for to find similar items from our
+            collection.</p>
+
+        <div class="search-tabs">
+            <a class="tab-button" href="index.html#image">🖼️ Image Search</a>
+            <a class="tab-button" href="index.html#text">🔍 Text Search</a>
+            <a class="tab-button" href="index.html#hybrid">🧬 Hybrid Search</a>
+            <a class="tab-button" href="keyword.html">🔑 Keyword Search</a>
+            <a href="#" class="tab-button active">🔍 AI Jewelry Design</a>
+            <a class="tab-button" href="apply-jewelry.html">📋 Apply Jewelry</a>
+            <a class="tab-button" href="jewelryStudio.html">💎 Jewelry Studio</a>
+            <a class="tab-button" href="history.html">📚 History</a>
+            <a class="tab-button" href="positive-negative.html">➕➖ Positive Negative</a>
+        </div>
+
+        <div class="main-content" style="grid-template-columns: 1fr;">
+            <div class="search-panel">
+                 <div id="ai-jewelry-tab" class="tab-content active">
+                    <h3>AI Jewelry Design</h3>
+                    <div class="action-buttons-container" style="margin-bottom: 1.5rem;">
+                        <label style="font-weight: 500; color: #495057; display: block; margin-bottom: 0.75rem;">Process
+                            Image:</label>
+                        <div class="action-buttons">
+
+                            <button class="action-button" data-endpoint="/sketch">Sketch</button>
+
+                        </div>
+
+                    </div>
+
+                    <!-- Image Upload Section -->
+                    <div class="image-upload-section" style="margin-bottom: 2rem;">
+                        <label style="font-weight: 500; color: #495057; display: block; margin-bottom: 0.75rem;">Upload
+                            Jewelry Image:</label>
+                        <div class="drop-zone" id="ai-drop-zone"
+                            style="border: 2px dashed #dee2e6; border-radius: 8px; padding: 2rem; text-align: center; background-color: #f8f9fa; cursor: pointer; transition: all 0.3s ease;">
+                            <div class="drop-zone-content">
+                                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#6c757d"
+                                    stroke-width="2" style="margin-bottom: 1rem;">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                    <polyline points="7,10 12,15 17,10"></polyline>
+                                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                                </svg>
+                                <p style="margin: 0; color: #6c757d; font-size: 1rem;">Click to upload or drag and drop
+                                    your jewelry image</p>
+                                <p style="margin: 0.5rem 0 0 0; color: #adb5bd; font-size: 0.875rem;">PNG, JPG, JPEG up
+                                    to 10MB</p>
+                            </div>
+                        </div>
+                        <input type="file" id="ai-image-input" accept="image/*" style="display: none;">
+                        <div id="ai-image-preview" style="display: none; margin-top: 1rem; text-align: center;">
+                            <img id="ai-preview-img"
+                                style="max-width: 200px; max-height: 200px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                            <div class="preview-controls"
+                                style="margin-top: 1rem; display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap;">
+                                <!-- <button id="ai-edit-image" class="edit-image"
+                                    style="padding: 0.5rem 1rem; background: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 0.875rem; transition: background-color 0.3s ease;">Edit
+                                    Image</button>
+                                <button id="ai-undo-image" class="undo-image" disabled
+                                    style="padding: 0.5rem 1rem; background: #6c757d; color: white; border: none; border-radius: 4px; cursor: not-allowed; font-size: 0.875rem; transition: background-color 0.3s ease;">Undo</button>
+                                <button id="ai-redo-image" class="redo-image" disabled
+                                    style="padding: 0.5rem 1rem; background: #6c757d; color: white; border: none; border-radius: 4px; cursor: not-allowed; font-size: 0.875rem; transition: background-color 0.3s ease;">Redo</button>
+                                <button id="ai-remove-image" class="remove-image"
+                                    style="padding: 0.5rem 1rem; background: #dc3545; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 0.875rem; transition: background-color 0.3s ease;">Remove</button> -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AI Model Selection -->
+                    <div class="ai-model-selection" style="margin-bottom: 2rem;">
+                        <label style="font-weight: 500; color: #495057; display: block; margin-bottom: 0.75rem;">Select
+                            AI Models (Multiple Selection Allowed):</label>
+                        <div class="ai-model-buttons" style="display: flex; flex-wrap: wrap; gap: 0.75rem;">
+                            <button class="ai-model-btn" data-model="all"
+                                style="padding: 0.75rem 1.5rem; border: 2px solid #e9ecef; border-radius: 8px; background: white; color: #495057; cursor: pointer; transition: all 0.3s ease; font-weight: 500;">
+                                ⭐ All
+                            </button>
+                            <button class="ai-model-btn" data-model="chatgpt"
+                                style="padding: 0.75rem 1.5rem; border: 2px solid #e9ecef; border-radius: 8px; background: white; color: #495057; cursor: pointer; transition: all 0.3s ease; font-weight: 500;">
+                                🤖 ChatGPT
+                            </button>
+                            <button class="ai-model-btn" data-model="gemini"
+                                style="padding: 0.75rem 1.5rem; border: 2px solid #e9ecef; border-radius: 8px; background: white; color: #495057; cursor: pointer; transition: all 0.3s ease; font-weight: 500;">
+                                💎 Gemini
+                            </button>
+                            <button class="ai-model-btn" data-model="qwen"
+                                style="padding: 0.75rem 1.5rem; border: 2px solid #e9ecef; border-radius: 8px; background: white; color: #495057; cursor: pointer; transition: all 0.3s ease; font-weight: 500;">
+                                🧠 Qwen
+                            </button>
+                            <button class="ai-model-btn" data-model="nenobanana"
+                                style="padding: 0.75rem 1.5rem; border: 2px solid #e9ecef; border-radius: 8px; background: white; color: #495057; cursor: pointer; transition: all 0.3s ease; font-weight: 500;">
+                                🍌 NenoBanana
+                            </button>
+                            <button class="ai-model-btn" data-model="flux"
+                                style="padding: 0.75rem 1.5rem; border: 2px solid #e9ecef; border-radius: 8px; background: white; color: #495057; cursor: pointer; transition: all 0.3s ease; font-weight: 500;">
+                                ⚡ Flux
+                            </button>
+
+
+                        </div>
+                    </div>
+
+                    <!-- Textarea and Send Button -->
+                    <div class="ai-input-section" style="margin-bottom: 2rem;">
+                        <label for="ai-prompt-textarea"
+                            style="font-weight: 500; color: #495057; display: block; margin-bottom: 0.75rem;">AI
+                            Prompt:</label>
+                        <div id="ai-prompt-textarea" contenteditable="true"
+                            placeholder="Describe what you want the AI to analyze about your jewelry..."
+                            style="width: 100%; min-height: 120px; padding: 1rem; border: 2px solid #e9ecef; border-radius: 8px; font-family: inherit; font-size: 1rem; resize: vertical; transition: border-color 0.3s ease; background: white; white-space: pre-wrap; overflow-y: auto;">Convert this jewelry sketch into a realistic 3D jewelry rendering. Keep the design. Show it as a finished 22k yellow gold piece with diamond in the highlighted areas and a high polish finish. Ensure realistic textures and professional jewelry lighting.</div>
+                        <div style="margin-top: 1rem; text-align: right;">
+                            <button id="ai-send-btn"
+                                style="padding: 0.75rem 2rem; background: #007bff; color: white; border: none; border-radius: 8px; font-weight: 500; cursor: pointer; transition: background-color 0.3s ease;">
+                                Create Jewelry Using AI
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Prompt Boxes with Select Boxes -->
+                    <div class="ai-control-boxes"
+                        style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 2rem;">
+                        <!-- Box 1 -->
+                        <div class="control-box" id="prompt1-box"
+                            style="border: 2px solid #e9ecef; border-radius: 12px; padding: 1.5rem; background: #f8f9fa; cursor: pointer; transition: all 0.3s ease;"
+                            onmouseover="this.style.backgroundColor='#f1f3f4'; this.style.borderColor='#007bff';"
+                            onmouseout="this.style.backgroundColor='#f8f9fa'; if(!this.classList.contains('active-prompt-box')) this.style.borderColor='#e9ecef';"
+                            onclick="selectPromptBox('prompt1')">
+                            <h4 style="margin: 0 0 1.5rem 0; color: #495057; font-size: 1.1rem;">Prompt 1</h4>
+
+                            <!-- Prompt Display for Box 1 -->
+                            <div class="prompt-display" style="margin-bottom: 1.5rem;">
+                                <label
+                                    style="font-weight: 500; color: #495057; display: block; margin-bottom: 0.5rem; font-size: 0.9rem;">Generated
+                                    Prompt:</label>
+                                <div id="prompt1-display"
+                                    style="background: white; border: 2px solid #e9ecef; border-radius: 6px; padding: 0.75rem; font-size: 0.875rem; color: #495057; min-height: 80px; line-height: 1.4; cursor: pointer; transition: all 0.3s ease;"
+                                    onmouseover="this.style.backgroundColor='#f8f9fa'; this.style.borderColor='#007bff';"
+                                    onmouseout="this.style.backgroundColor='white'; if(this.style.boxShadow === 'none' || this.style.boxShadow === '') this.style.borderColor='#e9ecef';">
+                                    Convert this jewelry sketch into a realistic 3D jewelry rendering. Keep the design.
+                                    Show it as a finished <strong>22k yellow gold</strong> piece with
+                                    <strong>diamond</strong> in the highlighted areas and a <strong>high polish
+                                        finish</strong>. Ensure realistic textures and professional jewelry lighting.
+                                </div>
+                            </div>
+
+                            <div class="select-group" style="margin-bottom: 1rem;">
+                                <label for="metal-type"
+                                    style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: #495057;">Metal
+                                    Type:</label>
+                                <select id="metal-type"
+                                    style="width: 100%; padding: 0.75rem; border: 2px solid #e9ecef; border-radius: 6px; background: white; font-size: 1rem;">
+                                    <option value="22k yellow gold">22k Yellow Gold</option>
+                                    <option value="18k yellow gold">18k Yellow Gold</option>
+                                    <option value="24k pure gold">24k Pure Gold</option>
+                                    <option value="white gold">White Gold</option>
+                                    <option value="rose gold">Rose Gold</option>
+                                    <option value="platinum">Platinum</option>
+                                    <option value="sterling silver">Sterling Silver</option>
+                                    <option value="oxidized silver">Oxidized Silver</option>
+                                    <option value="titanium">Titanium</option>
+                                    <option value="palladium">Palladium</option>
+                                    <option value="brass">Brass</option>
+                                    <option value="copper">Copper</option>
+                                    <option value="two-tone gold (yellow and white)">Two-tone Gold (Yellow and White)
+                                    </option>
+                                    <option value="antique gold">Antique Gold</option>
+                                </select>
+                            </div>
+                            <div class="select-group" style="margin-bottom: 1rem;">
+                                <label for="stone-type"
+                                    style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: #495057;">Stone
+                                    Type:</label>
+                                <select id="stone-type"
+                                    style="width: 100%; padding: 0.75rem; border: 2px solid #e9ecef; border-radius: 6px; background: white; font-size: 1rem;">
+                                    <option value="diamond">Diamond</option>
+                                    <option value="emerald">Emerald</option>
+                                    <option value="ruby">Ruby</option>
+                                    <option value="sapphire">Sapphire</option>
+                                    <option value="blue topaz">Blue Topaz</option>
+                                    <option value="amethyst">Amethyst</option>
+                                    <option value="garnet">Garnet</option>
+                                    <option value="opal">Opal</option>
+                                    <option value="pearl">Pearl</option>
+                                    <option value="black pearl">Black Pearl</option>
+                                    <option value="cubic zirconia">Cubic Zirconia</option>
+                                    <option value="turquoise">Turquoise</option>
+                                    <option value="peridot">Peridot</option>
+                                    <option value="moonstone">Moonstone</option>
+                                    <option value="aquamarine">Aquamarine</option>
+                                    <option value="multi-color gemstones">Multi-color Gemstones</option>
+                                </select>
+                            </div>
+                            <div class="select-group" style="margin-bottom: 1.5rem;">
+                                <label for="finish"
+                                    style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: #495057;">Finish:</label>
+                                <select id="finish"
+                                    style="width: 100%; padding: 0.75rem; border: 2px solid #e9ecef; border-radius: 6px; background: white; font-size: 1rem;">
+                                    <option value="high polish finish">High Polish Finish</option>
+                                    <option value="matte finish">Matte Finish</option>
+                                    <option value="brushed finish">Brushed Finish</option>
+                                    <option value="hammered finish">Hammered Finish</option>
+                                    <option value="antique finish">Antique Finish</option>
+                                    <option value="engraved finish">Engraved Finish</option>
+                                    <option value="frosted finish">Frosted Finish</option>
+                                    <option value="mirror shine finish">Mirror Shine Finish</option>
+                                    <option value="sandblasted finish">Sandblasted Finish</option>
+                                    <option value="textured finish">Textured Finish</option>
+                                </select>
+                            </div>
+
+                            <!-- Generate Button for Box 1 -->
+                            <button id="generate-btn-1" class="box-generate-btn"
+                                style="width: 100%; padding: 0.75rem 1.5rem; background: #28a745; color: white; border: none; border-radius: 8px; font-weight: 500; cursor: pointer; transition: all 0.3s ease; font-size: 0.95rem;"
+                                onmouseover="this.style.background='#218838'"
+                                onmouseout="this.style.background='#28a745'">
+                                Generate with Prompt 1
+                            </button>
+                        </div>
+
+                        <!-- Box 2 -->
+                        <div class="control-box" id="prompt2-box"
+                            style="border: 2px solid #e9ecef; border-radius: 12px; padding: 1.5rem; background: #f8f9fa; cursor: pointer; transition: all 0.3s ease;"
+                            onmouseover="this.style.backgroundColor='#f1f3f4'; this.style.borderColor='#007bff';"
+                            onmouseout="this.style.backgroundColor='#f8f9fa'; if(!this.classList.contains('active-prompt-box')) this.style.borderColor='#e9ecef';"
+                            onclick="selectPromptBox('prompt2')">
+                            <h4 style="margin: 0 0 1.5rem 0; color: #495057; font-size: 1.1rem;">Prompt 2</h4>
+
+                            <!-- Prompt Display for Box 2 -->
+                            <div class="prompt-display" style="margin-bottom: 1.5rem;">
+                                <label
+                                    style="font-weight: 500; color: #495057; display: block; margin-bottom: 0.5rem; font-size: 0.9rem;">Generated
+                                    Prompt:</label>
+                                <div id="prompt2-display"
+                                    style="background: white; border: 2px solid #e9ecef; border-radius: 6px; padding: 0.75rem; font-size: 0.875rem; color: #495057; min-height: 80px; line-height: 1.4; cursor: pointer; transition: all 0.3s ease;"
+                                    onmouseover="this.style.backgroundColor='#f8f9fa'; this.style.borderColor='#007bff';"
+                                    onmouseout="this.style.backgroundColor='white'; if(this.style.boxShadow === 'none' || this.style.boxShadow === '') this.style.borderColor='#e9ecef';">
+                                    Create a photorealistic image of a <strong>necklace</strong> based on this sketch
+                                    attached. Make it look like a high-quality, real jewelry item made from <em>gold
+                                        (yellow, white, rose)</em>, with intricate details, polished surfaces, and
+                                    natural lighting on a neutral background. Style it as <strong>modern</strong> for
+                                    reference in crafting the actual piece.
+                                </div>
+                            </div>
+
+                            <div class="select-group" style="margin-bottom: 1rem;">
+                                <label for="jewelry-type"
+                                    style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: #495057;">Jewelry
+                                    Type:</label>
+                                <select id="jewelry-type"
+                                    style="width: 100%; padding: 0.75rem; border: 2px solid #e9ecef; border-radius: 6px; background: white; font-size: 1rem;">
+                                    <option value="necklace">Necklace</option>
+                                    <option value="ring">Ring</option>
+                                    <!-- <option value="earrings (studs, hoops, dangle)">Earrings (Studs, Hoops, Dangle)</option> -->
+                                    <option value="earrings studs">Earrings Studs</option>
+                                    <option value="earrings hoops">Earrings Hoops</option>
+                                    <option value="earrings dangle">Earrings Dangle</option>
+                                    <option value="bracelet">Bracelet</option>
+                                    <option value="pendant">Pendant</option>
+                                    <option value="brooch">Brooch</option>
+                                    <option value="anklet">Anklet</option>
+                                    <option value="cufflinks">Cufflinks</option>
+                                    <option value="tiara">Tiara</option>
+                                    <option value="choker">Choker</option>
+                                    <option value="bangle">Bangle</option>
+                                    <option value="charm bracelet">Charm Bracelet</option>
+                                    <option value="locket">Locket</option>
+                                    <option value="ear cuff">Ear Cuff</option>
+                                    <option value="nose ring">Nose Ring</option>
+                                </select>
+                            </div>
+                            <div class="select-group" style="margin-bottom: 1rem;">
+                                <label for="materials"
+                                    style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: #495057;">Materials:</label>
+                                <select id="materials"
+                                    style="width: 100%; padding: 0.75rem; border: 2px solid #e9ecef; border-radius: 6px; background: white; font-size: 1rem;">
+                                    <!-- <option value="gold (yellow, white, rose)">Gold (Yellow, White, Rose)</option> -->
+                                    <option value="rose gold">Rose Gold</option>
+                                    <option value="yellow gold">Yellow Gold</option>
+                                    <option value="white gold">White Gold</option>
+
+                                    <!-- <option value="silver (sterling, fine)">Silver (Sterling, Fine)</option> -->
+                                    <option value="silver sterling">Silver Sterling</option>
+                                    <option value="silver fine">Silver Fine</option>
+                                    <option value="platinum">Platinum</option>
+                                    <!-- <option value="diamonds (brilliant cut, princess cut)">Diamonds (Brilliant Cut, Princess Cut)</option> -->
+                                    <option value="diamonds brilliant cut">Diamonds Brilliant Cut</option>
+                                    <option value="diamonds princess cut">Diamonds Princess Cut</option>
+                                    <option value="ruby">Ruby</option>
+                                    <option value="sapphire">Sapphire</option>
+                                    <option value="emerald">Emerald</option>
+                                    <!-- <option value="pearl (freshwater, saltwater)">Pearl (Freshwater, Saltwater)</option> -->
+
+                                    <option value="pearl freshwater">Pearl Freshwater</option>
+
+                                    <option value="pearl saltwater">Pearl Saltwater</option>
+                                    <option value="opal">Opal</option>
+                                    <option value="topaz">Topaz</option>
+                                    <option value="amethyst">Amethyst</option>
+                                    <option value="turquoise">Turquoise</option>
+                                    <option value="jade">Jade</option>
+                                    <option value="onyx">Onyx</option>
+                                    <option value="titanium">Titanium</option>
+                                    <option value="stainless steel">Stainless Steel</option>
+                                    <option value="enamel">Enamel</option>
+                                    <option value="crystal swarovski">Crystal Swarovski</option>
+                                    <option value="wood (for eco-friendly designs)">Wood (For Eco-friendly Designs)
+                                    </option>
+                                    <option value="leather (for mixed-media pieces)">Leather (For Mixed-media Pieces)
+                                    </option>
+                                </select>
+                            </div>
+                            <div class="select-group" style="margin-bottom: 1.5rem;">
+                                <label for="styles"
+                                    style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: #495057;">Styles:</label>
+                                <select id="styles"
+                                    style="width: 100%; padding: 0.75rem; border: 2px solid #e9ecef; border-radius: 6px; background: white; font-size: 1rem;">
+                                    <option value="modern">Modern</option>
+                                    <option value="vintage">Vintage</option>
+                                    <option value="minimalist">Minimalist</option>
+                                    <option value="art deco">Art Deco</option>
+                                    <option value="bohemian">Bohemian</option>
+                                    <option value="victorian">Victorian</option>
+                                    <option value="gothic">Gothic</option>
+                                    <!-- <option value="ethnic (e.g., tribal, indian-inspired)">Ethnic (e.g., Tribal, Indian-inspired)</option> -->
+                                    <option value="ethnic tribal">Ethnic Tribal</option>
+                                    <option value="ethnic indian-inspired">Ethnic Indian-inspired</option>
+
+                                    <option value="contemporary">Contemporary</option>
+                                    <option value="retro">Retro</option>
+                                    <option value="baroque">Baroque</option>
+                                    <option value="geometric">Geometric</option>
+                                    <option value="floral">Floral</option>
+                                    <option value="abstract">Abstract</option>
+                                    <option value="industrial">Industrial</option>
+                                    <option value="romantic">Romantic</option>
+                                    <option value="celtic">Celtic</option>
+                                    <option value="nautical">Nautical</option>
+                                    <option value="steampunk">Steampunk</option>
+                                    <!-- <option value="eco-friendly (sustainable, recycled materials)">Eco-friendly (Sustainable, Recycled Materials)</option> -->
+                                    <option value="eco-friendly sustainable">Eco-friendly Sustainable</option>
+                                    <option value="eco-friendly  recycled materials">Eco-friendly Recycled Materials
+                                    </option>
+                                </select>
+                            </div>
+
+                            <!-- Generate Button for Box 2 -->
+                            <button id="generate-btn-2" class="box-generate-btn"
+                                style="width: 100%; padding: 0.75rem 1.5rem; background: #17a2b8; color: white; border: none; border-radius: 8px; font-weight: 500; cursor: pointer; transition: all 0.3s ease; font-size: 0.95rem;"
+                                onmouseover="this.style.background='#138496'"
+                                onmouseout="this.style.background='#17a2b8'">
+                                Generate with Prompt 2
+                            </button>
+                        </div>
+
+                        <!-- Box 3 -->
+                        <div class="control-box" id="prompt3-box"
+                            style="border: 2px solid #e9ecef; border-radius: 12px; padding: 1.5rem; background: #f8f9fa; cursor: pointer; transition: all 0.3s ease;"
+                            onmouseover="this.style.backgroundColor='#f1f3f4'; this.style.borderColor='#007bff';"
+                            onmouseout="this.style.backgroundColor='#f8f9fa'; if(!this.classList.contains('active-prompt-box')) this.style.borderColor='#e9ecef';"
+                            onclick="selectPromptBox('prompt3')">
+                            <h4 style="margin: 0 0 1.5rem 0; color: #495057; font-size: 1.1rem;">Prompt 3</h4>
+
+                            <!-- Prompt Display for Box 3 -->
+                            <div class="prompt-display" style="margin-bottom: 1.5rem;">
+                                <label
+                                    style="font-weight: 500; color: #495057; display: block; margin-bottom: 0.5rem; font-size: 0.9rem;">Generated
+                                    Prompt:</label>
+                                <div id="prompt3-display"
+                                    style="background: white; border: 2px solid #e9ecef; border-radius: 6px; padding: 0.75rem; font-size: 0.875rem; color: #495057; min-height: 80px; line-height: 1.4; cursor: pointer; transition: all 0.3s ease;"
+                                    onmouseover="this.style.backgroundColor='#f8f9fa'; this.style.borderColor='#007bff';"
+                                    onmouseout="this.style.backgroundColor='white'; if(this.style.boxShadow === 'none' || this.style.boxShadow === '') this.style.borderColor='#e9ecef';">
+                                    Convert this hand-drawn jewelry sketch into a detailed, realistic 3D design suitable
+                                    for manufacturing. Maintain the original proportions, curves, and artistic style
+                                    from the sketch. Show accurate gemstone placement, metal textures, and clasp/setting
+                                    details. Use <strong>Palladium</strong> and <strong>Topaz</strong> as specified.
+                                    Provide both front and side views for clarity, with dimensions of <strong>Necklace
+                                        length 18in</strong> and a <strong>Rhodium Plated</strong> surface finish.
+                                </div>
+                            </div>
+
+                            <div class="select-group" style="margin-bottom: 1rem;">
+                                <label for="metalType"
+                                    style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: #495057;">💎
+                                    Metal Type:</label>
+                                <select id="metalType"
+                                    style="width: 100%; padding: 0.75rem; border: 2px solid #e9ecef; border-radius: 6px; background: white; font-size: 1rem;">
+                                    <option value="18K Yellow Gold">18K Yellow Gold</option>
+                                    <option value="18K White Gold">18K White Gold</option>
+                                    <option value="22K Gold">22K Gold</option>
+                                    <option value="Platinum">Platinum</option>
+                                    <option value="Sterling Silver">Sterling Silver</option>
+                                    <option value="Rose Gold">Rose Gold</option>
+                                    <option value="Titanium">Titanium</option>
+                                    <option value="Palladium" selected>Palladium</option>
+                                </select>
+                            </div>
+                            <div class="select-group" style="margin-bottom: 1rem;">
+                                <label for="gemstoneType"
+                                    style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: #495057;">💍
+                                    Gemstone Type:</label>
+                                <select id="gemstoneType"
+                                    style="width: 100%; padding: 0.75rem; border: 2px solid #e9ecef; border-radius: 6px; background: white; font-size: 1rem;">
+                                    <option value="Round-cut Diamond">Round-cut Diamond</option>
+                                    <option value="Princess-cut Diamond">Princess-cut Diamond</option>
+                                    <option value="Emerald">Emerald</option>
+                                    <option value="Ruby">Ruby</option>
+                                    <option value="Sapphire">Sapphire</option>
+                                    <option value="Opal">Opal</option>
+                                    <option value="Pearl">Pearl</option>
+                                    <option value="Amethyst">Amethyst</option>
+                                    <option value="Topaz" selected>Topaz</option>
+                                    <option value="Garnet">Garnet</option>
+                                    <option value="Aquamarine">Aquamarine</option>
+                                    <option value="Tanzanite">Tanzanite</option>
+                                </select>
+                            </div>
+                            <div class="select-group" style="margin-bottom: 1rem;">
+                                <label for="sizeType"
+                                    style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: #495057;">📏
+                                    Size/Measurement:</label>
+                                <select id="sizeType"
+                                    style="width: 100%; padding: 0.75rem; border: 2px solid #e9ecef; border-radius: 6px; background: white; font-size: 1rem;">
+                                    <option value="Ring size 6">Ring size 6</option>
+                                    <option value="Ring size 7">Ring size 7</option>
+                                    <option value="Ring size 8">Ring size 8</option>
+                                    <option value="Ring size 9">Ring size 9</option>
+                                    <option value="Pendant height 20mm">Pendant height 20mm</option>
+                                    <option value="Pendant height 25mm">Pendant height 25mm</option>
+                                    <option value="Pendant height 30mm">Pendant height 30mm</option>
+                                    <option value="Bracelet length 6.5in">Bracelet length 6.5in</option>
+                                    <option value="Bracelet length 7in">Bracelet length 7in</option>
+                                    <option value="Bracelet length 7.5in">Bracelet length 7.5in</option>
+                                    <option value="Earring length 15mm">Earring length 15mm</option>
+                                    <option value="Earring length 20mm">Earring length 20mm</option>
+                                    <option value="Necklace length 16in">Necklace length 16in</option>
+                                    <option value="Necklace length 18in" selected>Necklace length 18in</option>
+                                </select>
+                            </div>
+                            <div class="select-group" style="margin-bottom: 1.5rem;">
+                                <label for="finishType"
+                                    style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: #495057;">✨
+                                    Finish Type:</label>
+                                <select id="finishType"
+                                    style="width: 100%; padding: 0.75rem; border: 2px solid #e9ecef; border-radius: 6px; background: white; font-size: 1rem;">
+                                    <option value="High Polish">High Polish</option>
+                                    <option value="Matte">Matte</option>
+                                    <option value="Brushed">Brushed</option>
+                                    <option value="Hammered">Hammered</option>
+                                    <option value="Satin">Satin</option>
+                                    <option value="Antique">Antique</option>
+                                    <option value="Rhodium Plated" selected>Rhodium Plated</option>
+                                    <option value="Two-tone">Two-tone</option>
+                                </select>
+                            </div>
+
+                            <!-- Generate Button for Box 3 -->
+                            <button id="generate-btn-3" class="box-generate-btn"
+                                style="width: 100%; padding: 0.75rem 1.5rem; background: #6f42c1; color: white; border: none; border-radius: 8px; font-weight: 500; cursor: pointer; transition: all 0.3s ease; font-size: 0.95rem;"
+                                onmouseover="this.style.background='#5a32a3'"
+                                onmouseout="this.style.background='#6f42c1'">
+                                Generate with Prompt 3
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Response Dialog -->
+            <div id="ai-response-dialog"
+                style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center;">
+                <div
+                    style="background: white; border-radius: 12px; padding: 2rem; width: 65%; height: 80%; max-width: 1200px; max-height: 800px; overflow-y: auto; box-shadow: 0 10px 30px rgba(0,0,0,0.3);">
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; border-bottom: 2px solid #e9ecef; padding-bottom: 1rem;">
+                        <h3 id="ai-response-title" style="margin: 0; color: #495057;">AI Response Results</h3>
+                        <button id="close-response-dialog"
+                            style="background: #dc3545; color: white; border: none; border-radius: 6px; padding: 0.5rem 1rem; cursor: pointer; font-size: 0.9rem;">Close</button>
+                    </div>
+                    <div id="ai-response-content" style="max-height: 60vh; overflow-y: auto;">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="results-container" class="results-grid">
+        </div>
+    </div>
+    
+    <!-- MODALS (COMMON TO ALL PAGES) -->
+    <div id="image-editor-modal" class="editor-modal">
+        <div class="editor-content">
+            <div class="editor-header">
+                <h3>Image Editor</h3>
+                <button class="editor-close" id="editor-close-btn">&times;</button>
+            </div>
+            <div class="editor-body">
+                <div class="editor-canvas-container">
+                    <canvas id="editor-canvas" class="editor-canvas"></canvas>
+                </div>
+                <div class="editor-controls">
+                    <div class="editor-section">
+                        <h4>Crop (1:1 Ratio)</h4>
+                        <div id="crop-instruction" class="editor-instruction"
+                            style="font-size: 0.875rem; color: #6c757d; margin-bottom: 1rem;">
+                            Drag to move the square, drag corners to resize.
+                        </div>
+                    </div>
+                    <div class="editor-section">
+                        <h4>Adjustments</h4>
+                        <div class="editor-slider-group">
+                            <label for="brightness-slider">Brightness</label>
+                            <div class="editor-slider-wrapper">
+                                <input type="range" id="brightness-slider" class="editor-slider" min="-100" max="100"
+                                    value="0">
+                                <span id="brightness-value" class="editor-slider-value">0</span>
+                            </div>
+                        </div>
+                        <div class="editor-slider-group">
+                            <label for="contrast-slider">Contrast</label>
+                            <div class="editor-slider-wrapper">
+                                <input type="range" id="contrast-slider" class="editor-slider" min="-100" max="100"
+                                    value="0">
+                                <span id="contrast-value" class="editor-slider-value">0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="editor-action-buttons">
+                <button id="editor-cancel-btn" class="btn-cancel">Cancel</button>
+                <button id="editor-apply-btn" class="btn-apply">Apply Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="image-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title">Image Viewer</h3>
+                <button class="close" id="modal-close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-image-section">
+                    <img id="modal-image" class="modal-image" src="" alt="">
+                    <div class="modal-info" id="modal-info"></div>
+                    <button class="nav-button prev-button" id="prev-button">‹</button>
+                    <button class="nav-button next-button" id="next-button">›</button>
+                </div>
+                <div class="modal-results-section" id="modal-results-section" style="display: none;">
+                    <div class="results-header">
+                        <h4>Search Results</h4>
+                        <span class="results-count" id="modal-results-count">0 results</span>
+                    </div>
+                    <div class="modal-results-container" id="modal-results-container">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button id="fixed-search-button">Search Similar Images</button>
+                <button id="modal-close-button">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="search-results-modal" class="modal">
+        <div class="modal-content search-results-modal-content">
+            <div class="modal-header">
+                <h3 id="search-results-title">Search Results</h3>
+                <button class="close" id="search-results-close-btn">&times;</button>
+            </div>
+            <div class="modal-body123">
+                <div class="search-results-grid-container" id="search-results-grid-container">
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button id="search-results-close-button">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="ai-generation-modal"
+        style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center;">
+        <div
+            style="background: white; border-radius: 12px; padding: 2rem; width: 65%; height: 80%; max-width: 1200px; max-height: 800px; overflow-y: auto; box-shadow: 0 10px 30px rgba(0,0,0,0.3);">
+            <div
+                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; border-bottom: 2px solid #e9ecef; padding-bottom: 1rem;">
+                <h3 id="ai-generation-title" style="margin: 0; color: #495057;">AI Image Generation</h3>
+                <button id="ai-generation-close-btn"
+                    style="background: #dc3545; color: white; border: none; border-radius: 6px; padding: 0.5rem 1rem; cursor: pointer; font-size: 0.9rem;">Close</button>
+            </div>
+            <div id="ai-generation-content" style="max-height: 60vh; overflow-y: auto;">
+            </div>
+        </div>
+    </div>
+    
+    <script src="config.js"></script>
+    <script src="script.js"></script>
+    
+</body>
+
+</html>
+
